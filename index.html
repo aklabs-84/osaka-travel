@@ -218,6 +218,25 @@ body.mapmode #ms{display:block}
 .mk.ost{cursor:default;pointer-events:none}
 .mk.ost span{position:absolute;left:0;top:-9px;transform:translateX(-50%);white-space:nowrap;font-size:13.5px;font-weight:800;color:var(--sea2);text-shadow:-2px 0 var(--card),2px 0 var(--card),0 -2px var(--card),0 2px var(--card)}
 .mk.ost span:before{content:"🚇 "}
+/* 가고 싶은 곳 후보: 작고 노란 점선 핀 */
+.mk.wk .pi{left:-15px;top:-15px;width:30px;height:30px;font-size:16px;border:2.5px dashed var(--sun);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.mk.wk .pl{top:17px;font-size:13px;font-weight:700}
+.mk.wk.sel .pi{background:var(--sun);border:2.5px solid var(--tx);transform:scale(1.25)}
+.mk.wkc .cl{position:absolute;left:-17px;top:-17px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700;font-size:16px;background:var(--card);color:var(--tx);border:2.5px dashed var(--sun);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#wmenu{position:absolute;left:12px;right:70px;top:calc(120px + env(safe-area-inset-top));z-index:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}
+#wmenu::-webkit-scrollbar{display:none}
+#wmenu button{flex:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#wmenu[hidden],#wcard[hidden]{display:none}
+#ms.picking #wmenu,#ms.picking #wcard{display:none}
+.wcard{position:absolute;left:12px;right:12px;bottom:12px;z-index:7;background:var(--card);color:var(--tx);border-radius:18px;padding:14px 16px 16px;box-shadow:0 6px 16px rgba(0,0,0,.28);border:2.5px dashed var(--sun);max-width:460px;margin:0 auto}
+.wcard .wx{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:12px;font-size:18px;color:var(--sub);display:flex;align-items:center;justify-content:center}
+.wcard .wx:hover{background:var(--line)}
+.wcard .wt{font-size:14px;font-weight:700;color:var(--sub);padding-right:44px}
+.wcard h4{font-family:var(--font-head);font-weight:400;font-size:21px;line-height:1.25;margin:2px 44px 8px 0;color:var(--tx)}
+.wcard .wr{font-size:15px;line-height:1.6;display:flex;gap:8px}.wcard .wr b{flex:none;width:34px;color:var(--sub);font-weight:700}
+.wcard .wn{font-size:14px;color:var(--sub);margin-top:6px;line-height:1.5}
+.wcard .wb{display:flex;gap:10px;margin-top:12px}.wcard .wb .btn{flex:1;min-width:0}
+#ms.wopen .railw{display:none}
 .ome{width:18px;height:18px;border-radius:50%;background:#2E7BFF;border:3px solid #fff;box-shadow:0 0 0 6px rgba(46,123,255,.3)}
 
 /* 가계부 */
@@ -459,10 +478,13 @@ nav.tabs button.on:after{transform:scaleX(1)}
   <button class="madd" id="bAdd" aria-label="가고 싶은 곳 추가">＋<small>추가</small></button>
   <button class="mmet" id="bMetro" aria-label="지하철 노선도" onclick="metroOv()">🚇<small>노선도</small></button>
   <div class="vw" id="vwm"></div>
+  <div class="vw" id="wmenu" role="group" aria-label="후보 종류 고르기" hidden></div>
+  <div class="wcard" id="wcard" hidden></div>
   <div class="tools">
     <button id="bLoc" aria-label="내 위치">📍<small>내 위치</small></button>
     <button id="bAll" aria-label="전체 보기">⤢<small>전체</small></button>
     <button id="bLab" aria-label="지도 이름 켜고 끄기" aria-pressed="false">🏷<small>이름</small></button>
+    <button id="bWish" aria-label="가고 싶은 곳 후보 켜고 끄기" aria-pressed="false">⭐<small>후보</small></button>
     <button id="bIn" aria-label="확대">＋</button>
     <button id="bOut" aria-label="축소">－</button>
   </div>
@@ -499,9 +521,98 @@ const PLACES=[
  {id:'harbs',n:'하브스 · 난바파크스',s:'하브스',c:'eat',i:'🍰',L:'M',code:'M20',ex:'—',al:'난바파크스 방향',lat:34.6616,lng:135.5017,chk:1,eta:['지하철','11분'],d:'출구 번호는 현장 확인 필요.'},
  {id:'nankai',n:'난카이 난바역 (공항 가는 길)',s:'난카이',c:'move',i:'🚆',L:'N',code:'NK01',ex:'3층',al:'북쪽 개찰구',lat:34.6659,lng:135.5008,chk:1,eta:['지하철','12분'],d:'메트로 개찰구 밖으로 나와 난카이 개찰구로 다시 입장.'}];
 const STATIONS=[['기타하마역',34.6915,135.5076],['사카이스지혼마치역',34.6826,135.5065],['덴마바시역',34.6925,135.5215],['요도야바시역',34.6921,135.5011],['혼마치역',34.6830,135.5010],['닛폰바시역',34.6672,135.5064],['난바역',34.6659,135.5008],['우메다역',34.7055,135.4983]];
+/* 가고 싶은 곳 후보 86곳 (구글 지도 '일본여행' 목록) [이름,종류,분류,동네,가격,영업,소개,위도,경도] */
+const WISH=[
+["Hanamichi","꼬치·튀김","food","신세카이","¥2천~3천","17~22시 (토·일 12시부터) · 화 휴무","",34.65149,135.50623],
+["하루카스 300","전망대","see","덴노지","","매일 9~22시","58~60층 전망대, 야외 정원과 카페",34.64631,135.51331],
+["꼬치카츠 다나카 아메리카무라점","이자카야","food","신사이바시(아메무라)","¥1천~5천","매일 12시~새벽 5시","",34.67346,135.49798],
+["Ult Coffee Roasters","카페","cafe","혼마치 서쪽(교마치보리)","¥1천~2천","매일 8~18시","",34.68775,135.49503],
+["그릴캐피탈 토요테이 난바점","함박·양식","food","난바(다카시마야 7층)","¥2천~3천","매일 11~21시","1800년대부터 이어 온 노포 양식집",34.6645,135.50195],
+["하브스 다이마루 우메다점","케이크 카페","cafe","","","","",34.70199,135.49673],
+["타리즈 커피 그란 그린 오사카","카페","cafe","우메다(그란 그린)","¥1천 이하","8~21시 (토·일 9시부터)","",34.70315,135.49177],
+["Gourmet Tavern CRAU (허비스 플라자)","퓨전 요리","cafe","우메다(허비스 플라자 B2)","¥1천~2천","11~15시, 17~22:30 (토·일 11~22:30)","",34.69924,135.49365],
+["키르훼봉 그랜드 프론트 오사카점","타르트·케이크","cafe","우메다(그랜드 프론트)","¥1천~2천","매일 11~21시","",34.70467,135.49487],
+["바리스타 맵 커피 로스터스","카페","cafe","신사이바시(아메무라)","¥1천~2천","11~18시 · 월 휴무","",34.67158,135.4976],
+["릴로커피 킷사","커피 전문점","cafe","신사이바시","¥1천~2천","","",34.67104,135.50103],
+["릴로 커피 로스터즈","커피 전문점","cafe","신사이바시(아메무라)","¥1천 이하","매일 11~23시","2014년에 문 연 작은 커피 바",34.67407,135.49803],
+["GLITCH COFFEE OSAKA","커피 전문점","cafe","나카노시마","¥1천~2천","8~19시 (토·일 9시부터)","",34.6934,135.49559],
+["YARD Coffee House","커피 전문점","cafe","난바","¥1천 이하","9~16시 · 화 휴무","",34.65952,135.49508],
+["아오마 커피","커피·용품","cafe","혼마치","¥1천~2천","매일 10~17시","",34.68143,135.50241],
+["mt lab. OSAKA","마스킹테이프 문구점","stat","나카쓰(우메다 북쪽)","","매일 10~18:30 (12~13시 쉼)","",34.7106,135.49414],
+["시모지마 신사이바시","포장용품점","shop","혼마치","","매일 10~18:30","",34.67973,135.50188],
+["오사카 키즈 도매시장","식료품 도매시장","see","난바 남쪽(키즈)","","6~13시 · 일·수 휴무","과일·채소·생선을 파는 아침 도매시장",34.65727,135.50001],
+["Seria Crysta Nagahori","천원샵","shop","신사이바시(나가호리 지하상가)","","11~21시 (일 ~20:30)","",34.67501,135.49856],
+["Seria Kinokuniya Honmachi","천원샵","shop","혼마치","","10~20시 (토 ~19시, 일 11~18시)","",34.68396,135.50504],
+["세리아 우메다 첼시마켓점","천원샵","shop","우메다","","매일 10~21시","",34.70594,135.50123],
+["Pelle Penna","펜 전문점","stat","난바(난바파크스 5층)","","매일 11~21시","",34.66164,135.50178],
+["お出汁と和牛うどん 樹樹","우동","udon","혼마치","¥1천~2천","11~23시 (금 15~17시 쉼)","",34.67906,135.5044],
+["모리타 만년필","만년필·문구점","stat","기타하마","","10~19시 · 일·월 휴무","",34.68954,135.50639],
+["쓰텐카쿠 전망대","전망대","see","신세카이","","매일 9~21:45","신세카이의 상징 타워 전망대",34.6525,135.50631],
+["키디랜드 파르코 신사이바시","캐릭터 잡화","shop","신사이바시(파르코)","","매일 10~20시","",34.67383,135.50093],
+["Umeda LOFT","잡화점","shop","우메다","","매일 10~20시","",34.70121,135.49861],
+["츠타야 서점","서점","stat","우메다","","매일 8:30~21시","",34.7027,135.49515],
+["다이소 우메다점","천원샵","shop","우메다","","매일 9~22시","",34.70475,135.49971],
+["이온몰 오사카 돔 시티","쇼핑몰","shop","교세라돔 앞","","매일 8~23시","",34.67027,135.47792],
+["다이소 신사이바시점","천원샵","shop","신사이바시","","매일 9~22시","",34.67732,135.50122],
+["소테츠 프레사 인 기타하마","3성급 호텔","stay","기타하마","","","",34.68983,135.50489],
+["키노쿠니야 서점 우메다본점","서점","stat","우메다(한큐 3번가)","","매일 10~21시","",34.70506,135.49843],
+["키디랜드 오사카 우메다점","캐릭터 잡화","shop","우메다(한큐 3번가)","","매일 10~21시","",34.70602,135.49826],
+["NAGASAWA","문구점","stat","우메다(마루젠&준쿠도 2층)","","매일 11~21시","",34.70746,135.50022],
+["파르코 신사이바시","쇼핑몰","shop","신사이바시","","매일 10~20시","",34.67385,135.50096],
+["LIFE Sakaisuji Hommachi Store","마트","shop","혼마치","","매일 9~24시","",34.68058,135.50753],
+["잔잔요코초 (난요도리 상점가)","먹자골목","see","신세카이","","매일 10~20시 (가게마다 다름)","",34.64941,135.50593],
+["Ito-ya Umeda-Hankyu Store","문구점","stat","우메다(한큐백화점 10층)","","매일 10~20시","",34.70317,135.49849],
+["신사이바시스지 상점가","쇼핑 거리","see","신사이바시","","매일 11~20시 (가게마다 다름)","면세점이 많은 지붕 덮인 쇼핑 거리",34.67251,135.50137],
+["오사카 성","성곽","see","오사카성 공원","","","복원한 천수각 안이 박물관",34.68726,135.52585],
+["난바 Loft","잡화점","shop","난바","","매일 11~21시","생활용품·문구·디지털 잡화점",34.66121,135.50237],
+["신세카이","관광 명소","see","신세카이","","늘 열림 (가게마다 다름)","1912년에 생긴 옛 번화가, 쓰텐카쿠 주변",34.6516,135.50596],
+["기후쇼나리 데르타","문구점","stat","우메다(도지마)","","10~20시 (토·일 11~19시)","",34.69677,135.49615],
+["도톤보리 이마이 본점","우동","udon","도톤보리","¥1천~2천","11:30~21시 · 수 휴무","조용한 분위기의 노포 우동집",34.66863,135.50271],
+["MARUZEN Takashimaya Osaka","서점","stat","난바(다카시마야)","","매일 10~20시","",34.66418,135.50049],
+["Kohyo Minamisemba","마트","shop","혼마치","","24시간","",34.67899,135.50676],
+["아이즈야 본점","다코야키","food","다마데(니시나리)","¥1천 이하","매일 11~21시","",34.6253,135.49063],
+["치토세 본점","우동","udon","난바","¥1천~2천","10:30~14:30 · 화·금 휴무","점심에만 여는 작은 전통 우동집",34.66408,135.50401],
+["카무쿠라 도톤보리점","라면","ramen","도톤보리","¥1천~2천","11시~다음 날 7:30","",34.66865,135.50296],
+["도톤보리 카무쿠라 센니치마에점","라면","ramen","도톤보리","¥1천~2천","9시~다음 날 6:30","",34.66843,135.50302],
+["도톤보리 카무쿠라 신사이바시 나가호리점","라면","ramen","신사이바시","¥1천~2천","10~23:30 (금·토는 새벽까지)","",34.67483,135.50116],
+["카무쿠라 신사이바시점","라면","ramen","신사이바시","¥1천~2천","10시~다음 날 6:30","",34.67188,135.5009],
+["홋쿄쿠세이 신사이바시 본점","오므라이스","food","신사이바시(아메무라)","¥1천~2천","매일 11:30~21:30","",34.66968,135.49873],
+["551 호라이 한큐 우메다점","만두·중식","food","우메다(한큐백화점)","¥1천~2천","매일 10~20시","",34.70273,135.49876],
+["551호라이 간사이공항점","만두·중식 · 공항","food","간사이공항","¥2천 이하","","",34.43539,135.2448],
+["551 Horai Honten","만두·중식 본점","food","난바","¥1천~2천","10~21:30 · 화 휴무","",34.66642,135.50135],
+["치보 도톤보리빌딩점","오코노미야키","food","도톤보리","¥2천~3천","매일 11~23시","",34.66886,135.50384],
+["시오겐스이","라면","ramen","주소(요도가와구)","¥1천~2천","11~15시, 18~24시 (토·일 11~24시)","",34.72711,135.49161],
+["겟토","이자카야","food","다니마치","¥2천 이하","11:30~14:30, 18~23시 · 일 휴무","",34.68416,135.51473],
+["하나다코","다코야키","food","","","","",34.70316,135.49798],
+["돈카츠 뉴베이브 본점","돈카츠","food","혼마치","¥3천~4천","11~14:30, 17~19:30 (토·일 11~19:30)","",34.68311,135.51223],
+["다이소 난바난산도리점","천원샵","shop","난바","","매일 9~21:30","",34.66311,135.50338],
+["유카리 오코노미야키","오코노미야키","food","난바(센니치마에)","¥1천~2천","","",34.66546,135.50308],
+["무인양품 파르코 신사이바시","잡화점","shop","신사이바시(파르코)","","매일 10~20시","",34.67385,135.50096],
+["스탠다드 프로덕트 우메다EST점","잡화점","shop","우메다","","매일 11~21시","",34.70473,135.50076],
+["스탠다드 프로덕트 우메다 DT타워점","잡화점","shop","우메다","","매일 10~21시","",34.69971,135.49781],
+["스탠다드 프로덕트 난바파크스점","잡화점","shop","난바(난바파크스)","","매일 11~21시","",34.66122,135.50258],
+["Kompirasan","우동","udon","니시나리(쓰루미바시)","¥1천 이하","8:30~18시 · 화·수 휴무","",34.64618,135.49471],
+["炭火焙煎珈琲 珈豆 (코즈)","커피 전문점","cafe","니시나리(하나조노)","¥1천 이하","8~17시 · 일 휴무","",34.64606,135.49721],
+["Matsunoya Hanazonocho","돈카츠","food","니시나리(쓰루미바시)","¥1천 이하","24시간","",34.64599,135.49656],
+["히게카츠","꼬치·튀김","food","","","","",34.64493,135.4952],
+["The Most Deserted Ramen-Bar in the World","라면","ramen","나카노시마","¥1천~2천","매일 11~22시","",34.69282,135.49375],
+["Kikuju-Do","일본 과자점","cafe","기타하마","","10~16:30 · 토·일 휴무","",34.68941,135.50469],
+["덴진바시스지 상점가","쇼핑 거리","see","덴마","","늘 열림 (가게마다 다름)","",34.70255,135.51145],
+["Ogimachi Udon-ya Asuroh","우동","udon","덴마(오기마치)","¥1천~2천","11~16시 · 일·월 휴무","",34.70175,135.51123],
+["Soudaisho","라면","ramen","덴마(나카자키초 근처)","¥1천~2천","","육수·고기·채소를 골라 먹는 라멘집",34.71029,135.50769],
+["마루하치 슈퍼마켓 난바점","슈퍼마켓","shop","난바","","매일 9~22시","",34.66453,135.49542],
+["라이프 센트럴 스퀘어 난바점","마트","shop","난바","","","",34.6666,135.4961],
+["우동 큐타로","우동","udon","혼마치","¥1천~2천","7~10시, 11~15시 · 일 휴무","아침에도 여는 우동·튀김집",34.68087,135.50256],
+["우사미테이 마츠바야","우동","udon","신사이바시","¥1천 이하","11~18시 · 일 휴무","",34.67795,135.50237],
+["오도루 우동","우동","udon","우메다","¥1천~2천","11~15시, 17~21시 · 수 휴무","",34.69848,135.49925],
+["Mido-Suji (미도스지)","큰길","see","","","","",34.67194,135.50034],
+["우메다 스카이빌딩","전망대","see","우메다","","매일 9:30~22시","옥상 공중정원 전망대가 있는 빌딩",34.70529,135.48965],
+["에페","돈카츠","food","우메다(소네자키)","¥2천~7천","11~15시, 18~20시 (토 점심만) · 일 휴무","",34.69759,135.49958],
+["덴시바","공원","see","덴노지","","매일 7~22시","",34.64854,135.51105]
+];
 
 const OMap=(()=>{
- let map,sel=-1,flt='all',ready=false,mk=[],me=null,opt={},lab=false,hid=[];
+ let map,sel=-1,flt='all',ready=false,mk=[],me=null,opt={},lab=false,hid=[],wOn=false,wFlt='all',wSel=-1;
  const applyLab=()=>{if(ready)hid.forEach(id=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',lab?'visible':'none')})};
  const hav=(a,b)=>{const t=x=>x*Math.PI/180,R=6371,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const home=()=>PLACES.find(p=>p.home);
@@ -532,6 +643,28 @@ const OMap=(()=>{
    add(e,p.lng,p.lat,o.i===sel?9:(p.home?5:3));
    near.push(p);
   });
+  if(wOn){
+   const wc=[];
+   WISH.forEach((w,j)=>{
+    if(wFlt!=='all'&&w[2]!==wFlt)return;
+    if(PLACES.some(p=>p.lat!=null&&hav({lat:w[7],lng:w[8]},p)<0.03))return;
+    const pt=map.project([w[8],w[7]]),alone=j===wSel;
+    const c=alone?null:wc.find(c=>!c.alone&&Math.hypot(c.x-pt.x,c.y-pt.y)<40);
+    if(c)c.m.push(j);else wc.push({x:pt.x,y:pt.y,m:[j],alone});
+   });
+   wc.forEach(c=>{
+    if(c.m.length>1){
+     const e=box('mk wk wkc','<span class="cl">'+c.m.length+'</span>');
+     const cx=c.m.reduce((a,j)=>a+WISH[j][8],0)/c.m.length,cy=c.m.reduce((a,j)=>a+WISH[j][7],0)/c.m.length;
+     e.onclick=ev=>{ev.stopPropagation();const b=new maplibregl.LngLatBounds();c.m.forEach(j=>b.extend([WISH[j][8],WISH[j][7]]));map.fitBounds(b,{padding:{top:120,left:60,right:70,bottom:bottomPad()+20},maxZoom:17.5,duration:500})};
+     add(e,cx,cy,1);return;
+    }
+    const j=c.m[0],w=WISH[j];
+    const e=box('mk wk'+(j===wSel?' sel':''),'<span class="pi">'+WEMO[w[2]]+'</span>'+(z>=15.3||j===wSel?'<span class="pl">'+esc(w[0])+'</span>':''));
+    e.onclick=ev=>{ev.stopPropagation();opt.onWish&&opt.onWish(j)};
+    add(e,w[8],w[7],j===wSel?8:1);
+   });
+  }
   if(z>=14){
    STATIONS.forEach(s=>{if(PLACES.some(p=>hav({lat:s[1],lng:s[2]},p)<0.14))return;add(box('mk ost','<span>'+s[0]+'</span>'),s[2],s[1],1)});
   }
@@ -578,7 +711,7 @@ const OMap=(()=>{
    map.flyTo({center:ll,zoom:16});
   },fail,{enableHighAccuracy:true,timeout:8000});
  }
- return{init,fit,select,refresh:()=>draw(),zoom:d=>map&&map.easeTo({zoom:map.getZoom()+d}),locate,setFilter:c=>{flt=c;draw()},setLabels:on=>{lab=!!on;applyLab()},get labels(){return lab},resize:()=>map&&map.resize(),get ready(){return ready},get map(){return map},get sel(){return sel}};
+ return{init,fit,select,refresh:()=>draw(),zoom:d=>map&&map.easeTo({zoom:map.getZoom()+d}),locate,setFilter:c=>{flt=c;draw()},setWish:(on,f)=>{wOn=!!on;if(f)wFlt=f;if(!wOn)wSel=-1;draw()},wishSel:j=>{wSel=j;draw();if(j>=0&&ready)map.easeTo({center:[WISH[j][8],WISH[j][7]],zoom:Math.max(map.getZoom(),15.5),offset:[0,-80],duration:500})},setLabels:on=>{lab=!!on;applyLab()},get labels(){return lab},resize:()=>map&&map.resize(),get ready(){return ready},get map(){return map},get sel(){return sel}};
 })();
 
 /* 아래 서랍: 손가락으로 끌어 올리고 내리기 */
@@ -935,6 +1068,7 @@ let railShut=false;
 function railTg(){const w=$('#railw'),b=$('#railtg');if(!w||!b)return;w.classList.toggle('shut',railShut);const n=document.querySelectorAll('.pcard').length;b.setAttribute('aria-expanded',!railShut);b.textContent=railShut?'▴ 장소 카드 보기'+(n?' ('+n+')':''):'▾ 카드 접기'}
 function railTog(){railShut=!railShut;store.set('railshut',railShut?1:0);railTg()}
 function pick(i,fromRail){
+ if(i>=0)wishClose();
  if(i>=0&&railShut){railShut=false;store.set('railshut',0);railTg()}
  document.querySelectorAll('.pcard').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
  const e=$('#pc'+i);
@@ -958,13 +1092,51 @@ function srchInit(){
  $('#msl').addEventListener('click',e=>{const b=e.target.closest('.si');if(!b)return;srchOpen(false);pick(+b.dataset.i)});
 }
 function labSet(on,keep){OMap.setLabels(on);const b=$('#bLab');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(!keep)store.set('maplabels',on?1:0)}
+/* ---------- 가고 싶은 곳 후보 (⭐후보 버튼) ---------- */
+const WEMO={cafe:'☕',udon:'🥢',ramen:'🍜',food:'🍢',stat:'🖊',shop:'🛍',see:'✨',stay:'🏨'};
+const WTYPE=[['all','전체'],['cafe','☕ 카페'],['udon','🥢 우동'],['ramen','🍜 라면'],['food','🍢 먹거리'],['stat','🖊 문구·서점'],['shop','🛍 쇼핑·마트'],['see','✨ 구경']];
+const WKIND={cafe:'eat',udon:'eat',ramen:'eat',food:'eat',stat:'shop',shop:'shop',see:'do',stay:'do'};
+let wOn=false,wFlt='all',wCur=-1;
+function wishMenu(){
+ const m=$('#wmenu');m.hidden=!wOn;if(!wOn)return;
+ const v=$('#vwm');m.style.top='calc('+(v&&v.style.display!=='none'&&v.innerHTML?172:120)+'px + env(safe-area-inset-top))';
+ m.innerHTML=WTYPE.map(t=>`<button type="button" data-w="${t[0]}" class="${t[0]===wFlt?'on':''}" aria-pressed="${t[0]===wFlt}">${t[1]}</button>`).join('');
+}
+function wishSet(on,keep){
+ wOn=on;const b=$('#bWish');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ if(!keep){store.set('wish',on?1:0);if(on)gtoast('노란 점선 핀이 가고 싶은 곳 후보예요')}
+ if(!on)wishClose();
+ OMap.setWish(on,wFlt);wishMenu();
+}
+function wishClose(){if(wCur<0)return;wCur=-1;$('#wcard').hidden=true;$('#ms').classList.remove('wopen');OMap.wishSel(-1)}
+function wishOpen(j){
+ const w=WISH[j];wCur=j;
+ if(OMap.sel>=0)pick(-1);
+ const row=(k,v)=>v?`<div class="wr"><b>${k}</b><span>${esc(v)}</span></div>`:'';
+ const c=$('#wcard');
+ c.innerHTML=`<button type="button" class="wx" aria-label="닫기" onclick="wishClose()">✕</button>
+<div class="wt">⭐ 후보 · ${esc(w[1])} · ${esc(w[3])}</div><h4>${esc(w[0])}</h4>
+${row('가격',w[4])}${row('영업',w[5])}${w[6]?`<div class="wr"><b>소개</b><span>${esc(w[6])}</span></div>`:''}
+<div class="wn">영업시간은 바뀔 수 있어요. 가기 전에 구글 지도에서 한 번 더 확인해요.</div>
+<div class="wb"><a class="btn" href="${gmap({lat:w[7],lng:w[8],n:w[0]})}" target="_blank" rel="noopener">길찾기 ↗</a><button type="button" class="btn ln" onclick="wishAdd()">＋ 내 목록에 넣기</button></div>`;
+ c.hidden=false;$('#ms').classList.add('wopen');OMap.wishSel(j);
+}
+function wishAdd(){
+ const w=WISH[wCur];if(!w)return;
+ const c=WKIND[w[2]]||'do',memo=[w[3],w[4],w[5]].filter(Boolean).join(' · ');
+ wishClose();
+ openSheet(null,{n:w[0],c,i:WEMO[w[2]]||'⭐',lat:w[7],lng:w[8],d:w[6]||w[1],memo});
+}
 function mapOpen(){
  if(!railBuilt){railBuilt=true;railHTML();bindRail();
-  OMap.init({el:'map',accent:'#0E9AA7',drawerH:()=>150,onPick:i=>{if(i>=0)pick(i)},toast:gtoast,simple:true,noLine:true,road:'#ffffff'});
+  OMap.init({el:'map',accent:'#0E9AA7',drawerH:()=>150,onPick:i=>{wishClose();if(i>=0)pick(i)},onWish:wishOpen,toast:gtoast,simple:true,noLine:true,road:'#ffffff'});
   labSet(!!store.get('maplabels',0),1);
   $('#bLab').onclick=()=>labSet(!OMap.labels);
   $('#bLoc').onclick=OMap.locate;$('#bAll').onclick=()=>OMap.fit(true);$('#bIn').onclick=()=>OMap.zoom(1);$('#bOut').onclick=()=>OMap.zoom(-1);
   $('#bAdd').onclick=()=>openSheet(null,{});
+  $('#bWish').onclick=()=>wishSet(!wOn);
+  $('#wmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wFlt=b.dataset.w;wishClose();OMap.setWish(true,wFlt);wishMenu()});
+  wishSet(!!store.get('wish',0),1);
   pick(0);
  }
  setTimeout(()=>{OMap.resize();if(pending>=0){pick(pending);pending=-1}},40);
