@@ -152,6 +152,7 @@ body.mapmode #ms{display:block}
 .tools{position:absolute;right:10px;top:calc(12px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;gap:8px}
 .tools button{width:48px;height:48px;background:var(--card);border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:19px;font-weight:700;line-height:1;text-align:center;transition:transform .1s,background .15s}
 .tools button small{font-size:10px;font-weight:800;margin-top:1px}
+.tools button[hidden]{display:none}#bWr small{font-size:9px;letter-spacing:-.3px}
 .tools button:hover{background:var(--line)}.tools button.on,.tools button.on:hover{background:var(--sea);color:#fff}.tools button:active{transform:scale(.94)}
 .madd{position:absolute;left:12px;top:calc(66px + env(safe-area-inset-top));z-index:5;background:var(--sun);color:var(--sunt);border-radius:14px;width:52px;height:52px;padding:0;font:inherit;font-weight:800;font-size:22px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer}
 .madd small,.mmet small{font-size:10px;font-weight:800;margin-top:2px}
@@ -500,6 +501,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
     <button id="bAll" aria-label="전체 보기">⤢<small>전체</small></button>
     <button id="bLab" aria-label="지도 이름 켜고 끄기" aria-pressed="false">🏷<small>이름</small></button>
     <button id="bWish" aria-label="가고 싶은 곳 후보 켜고 끄기" aria-pressed="false">⭐<small>후보</small></button>
+    <button id="bWr" aria-label="후보 목록 새로고침·링크 바꾸기" hidden>🔄<small>새로고침</small></button>
     <button id="bIn" aria-label="확대">＋</button>
     <button id="bOut" aria-label="축소">－</button>
   </div>
@@ -1127,8 +1129,7 @@ function wishMenu(){
  const v=$('#vwm');m.style.top='calc('+(v&&v.style.display!=='none'&&v.innerHTML?172:120)+'px + env(safe-area-inset-top))';
  if(!wOn){if(mFlt!=='all'&&!KINDS.some(k=>k[0]===mFlt))mFlt='all';
   m.innerHTML=[['all','전체']].concat(KINDS.map(k=>[k[0],k[1]+' '+esc(k[2])])).map(t=>`<button type="button" data-m="${t[0]}" class="${t[0]===mFlt?'on':''}" aria-pressed="${t[0]===mFlt}">${t[1]}</button>`).join('');return}
- m.innerHTML=WTYPE.map(t=>`<button type="button" data-w="${t[0]}" class="${t[0]===wFlt?'on':''}" aria-pressed="${t[0]===wFlt}">${t[1]}</button>`).join('')
-  +`<button type="button" data-wr="1" aria-label="후보 목록 새로고침·링크 바꾸기">🔄 새로고침</button>`;
+ m.innerHTML=WTYPE.map(t=>`<button type="button" data-w="${t[0]}" class="${t[0]===wFlt?'on':''}" aria-pressed="${t[0]===wFlt}">${t[1]}</button>`).join('');
 }
 /* 후보 카드 줄: 고른 종류만, 숙소에서 가까운 순 */
 function wishList(){
@@ -1144,7 +1145,7 @@ function wishRail(){
  wCur=-1;railTg();
 }
 function wishSet(on,keep){
- wOn=on;const b=$('#bWish');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ wOn=on;const b=$('#bWish');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('#bWr').hidden=!on;
  if(!keep){store.set('wish',on?1:0);if(on)gtoast(lOn?'목록이 후보 장소로 바뀌었어요':'아래 카드가 후보 목록으로 바뀌었어요')}
  if(on&&OMap.sel>=0)OMap.select(-1);
  OMap.setWish(on,wFlt);vwHTML();railHTML();
@@ -1263,10 +1264,10 @@ function mapOpen(){
   $('#bLab').onclick=()=>labSet(!OMap.labels);
   $('#bLoc').onclick=OMap.locate;$('#bAll').onclick=()=>OMap.fit(true);$('#bIn').onclick=()=>OMap.zoom(1);$('#bOut').onclick=()=>OMap.zoom(-1);
   $('#bAdd').onclick=()=>openSheet(null,{});
-  $('#bWish').onclick=()=>wishSet(!wOn);
+  $('#bWish').onclick=()=>wishSet(!wOn);$('#bWr').onclick=()=>{WSRC=null;wishSrcOv()};
   $('#wmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
    if(b.dataset.m!=null){mFlt=b.dataset.m;store.set('mflt',mFlt);OMap.setFilter(mFlt);wishMenu();railHTML();$('#rail').scrollLeft=0;if(OMap.sel>=0&&!mShow(PLACES[OMap.sel]))pick(0);return}
-   if(b.dataset.wr){WSRC=null;wishSrcOv();return}
+
    wFlt=b.dataset.w;wishClose();OMap.setWish(true,wFlt);wishMenu();railHTML();$('#rail').scrollLeft=0});
   OMap.setFilter(mFlt);
   wishSet(!!store.get('wish',0),1);
