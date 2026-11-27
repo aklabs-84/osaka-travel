@@ -1201,21 +1201,24 @@ function wishSrcOv(){
  :`<div class="act"><button class="btn big" id="wsgo" onclick="wishFetch()">목록 다시 읽기</button></div>`}
  ${cus&&!D?`<button class="btn ln" style="margin-top:10px;width:100%" onclick="wishReset()">처음 목록(${WISH0.length}곳)으로 되돌리기</button>`:''}`);
 }
+/* 구글 공유 목록 읽기: 앱 서버(/api/maplist) 먼저, 안 되면 구글 시트 스크립트로 한 번 더 */
+async function mapList(url){
+ let err='net';
+ try{const r=await fetch('/api/maplist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+  if(r.ok){const j=await r.json();if(j.ok)return j.places||[];err=j.error||'net';if(err==='host'||err==='nolist'||err==='empty')throw new Error(err)}}
+ catch(e){if(e.message==='host'||e.message==='nolist'||e.message==='empty')throw e}
+ const c=syncCfg();
+ if(c.url&&c.code){try{const r=await fetch(c.url,{method:'POST',body:JSON.stringify({k:c.code,act:'list',url}),redirect:'follow'});const j=await r.json();
+  if(j.ok&&Array.isArray(j.places))return j.places;err=j.error||err}catch(e){}}
+ throw new Error(err);
+}
+const mapListMsg=s=>s==='code'?'비밀 코드가 달라요':s==='host'?'구글 지도 링크가 아니에요':s==='empty'||s==='nolist'?'목록에서 장소를 못 읽었어요. “링크가 있는 사람은 볼 수 있음”인지, 장소가 들어 있는지 봐 주세요':/^(google|parse)/.test(s)?'구글이 목록을 안 보여 줬어요. 잠시 뒤 다시 해 보거나 링크를 확인해 주세요':'못 읽었어요. 인터넷 연결을 확인해 주세요';
 async function wishFetch(){
  const raw=($('#wsurl').value||'').trim(),m=/https?:\/\/\S+/.exec(raw);
  if(!m){gtoast('구글 지도에서 복사한 목록 링크를 붙여 넣어 주세요');return}
- const c=syncCfg();
- if(!c.url||!c.code){gtoast('목록을 읽으려면 내 정보 → 같이 쓰기 → 구글 시트를 먼저 연결해 주세요');return}
  const b=$('#wsgo');b.disabled=true;b.textContent='읽는 중…';
- try{
-  const r=await fetch(c.url,{method:'POST',body:JSON.stringify({k:c.code,act:'list',url:m[0]}),redirect:'follow'});
-  const j=await r.json();
-  if(!j.ok)throw new Error(j.error||'fail');
-  WSRC=wishDiff(j.places||[],m[0]);wishSrcOv();
- }catch(e){
-  const s=e.message;
-  gtoast(s==='code'?'비밀 코드가 달라요':s==='host'?'구글 지도 링크가 아니에요':s==='empty'||s==='nolist'?'목록에서 장소를 못 읽었어요. “링크가 있는 사람은 볼 수 있음”인지 봐 주세요':'못 읽었어요. 인터넷 연결을 확인해 주세요');
- }finally{const bb=$('#wsgo');if(bb){bb.disabled=false;bb.textContent='목록 다시 읽기'}}
+ try{WSRC=wishDiff(await mapList(m[0]),m[0]);wishSrcOv()}
+ catch(e){gtoast(mapListMsg(e.message))}finally{const bb=$('#wsgo');if(bb){bb.disabled=false;bb.textContent='목록 다시 읽기'}}
 }
 function wishSave(o,msg){
  INFO.wish=o;store.set('info',INFO);wishLoad();WSRC=null;
@@ -2320,17 +2323,10 @@ function impFinish(L){
 async function impLink(){
  const raw=($('#impl').value||'').trim(),m=/https?:\/\/\S+/.exec(raw);
  if(!m){gtoast('구글 지도에서 복사한 목록 링크를 붙여 넣어 주세요');return}
- const c=syncCfg();
- if(!c.url||!c.code){gtoast('링크로 가져오려면 내 정보 → 같이 쓰기 → 구글 시트를 먼저 연결해 주세요');return}
  const b=$('#impb'),t0=b.textContent;b.disabled=true;b.textContent='읽는 중…';
  try{
-  const r=await fetch(c.url,{method:'POST',body:JSON.stringify({k:c.code,act:'list',url:m[0]}),redirect:'follow'});
-  const j=await r.json();
-  if(!j.ok)throw new Error(j.error||'fail');
-  impFinish((j.places||[]).map(x=>({n:x.n,lat:x.lat,lng:x.lng,memo:x.memo||''})));
- }catch(e){
-  const s=e.message;
-  gtoast(s==='code'?'비밀 코드가 달라요':s==='host'?'구글 지도 링크가 아니에요':s==='empty'||s==='nolist'?'목록에서 장소를 못 읽었어요. “링크가 있는 사람은 볼 수 있음”인지, 장소가 들어 있는지 봐 주세요':'못 읽었어요. 인터넷·같이 쓰기 연결을 보거나 파일로 가져와 주세요');
+  impFinish((await mapList(m[0])).map(x=>({n:x.n,lat:x.lat,lng:x.lng,memo:x.memo||''})));
+ }catch(e){gtoast(mapListMsg(e.message))
  }finally{const bb=$('#impb');if(bb){bb.disabled=false;bb.textContent=t0}}
 }
 function impOv(msg){
