@@ -298,15 +298,15 @@ textarea{resize:vertical;line-height:1.5}
 /* 일본 돈 보는 법 · 현금 계산 */
 .phr h4{font-family:var(--font-head);font-weight:400;font-size:19px;margin:0 0 10px}
 .nts{display:flex;flex-direction:column;gap:12px}
-.nt{display:flex;gap:12px;align-items:center}
-.nt .pic{flex:none;height:62px;border-radius:8px;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
-.nt .pic b{font-family:var(--font-num);font-size:22px;line-height:1.1}.nt .pic span{font-size:13px;font-weight:700;opacity:.9}
-.nt .d{font-size:15px;color:var(--sub);line-height:1.5;min-width:0}.nt .d b{display:block;color:var(--tx);font-size:17px}
+.nt>b{display:block;color:var(--tx);font-size:17px;margin-bottom:6px}
+.nps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nps figure{margin:0;min-width:0}.nps img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.nps figcaption{font-size:14px;color:var(--sub);line-height:1.4;margin-top:4px}.nps figcaption b{color:var(--tx)}
 .cns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
 .cn{text-align:center;font-size:14.5px;color:var(--sub);line-height:1.4}
-.cn .c{margin:0 auto 6px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:800;font-size:13px;color:#2b2b2b;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.15)}
-.cn .c.h::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
-.cn .c.h i{position:absolute;bottom:5%;font-style:normal;font-size:11px}
+.cn .ci{position:relative;display:block;width:max-content;margin:0 auto 6px}
+.cn .ci img{display:block;border-radius:50%;height:auto}
+.cn .ci i{position:absolute;right:-6px;bottom:-2px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#C62828;border-radius:4px;padding:1px 4px;line-height:1.3}
 .cn b{display:block;color:var(--tx);font-family:var(--font-num);font-size:17px}
 .cn small{display:block;font-size:14px;line-height:1.4;margin-top:2px}
 .kj{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;font-size:16px}
@@ -1173,7 +1173,7 @@ function taxOv(){
 }
 /* ---------- 일본 돈 보는 법 · 현금 계산 ---------- */
 const NOTES=[[10000,'#8A5A33','万円','시부사와 에이이치','옛 지폐: 후쿠자와 유키치'],[5000,'#7A4FA3','五千円','쓰다 우메코','옛 지폐: 히구치 이치요'],[1000,'#2F64A8','千円','기타사토 시바사부로','옛 지폐: 노구치 히데요']];
-const COINS=[[500,'radial-gradient(circle,#D8B54E 0 58%,#C9CED3 60%)',26.5,0,'가장 커요','가운데 금색 (옛 것은 전체 금색)'],[100,'#C3C8CD',22.6,0,'은색, 꽃 그림','가장 자주 써요'],[50,'#CDD2D6',21,1,'은색 + 구멍','100엔과 헷갈리면 구멍 보기'],[10,'#B8693A',23.5,0,'구리색','갈색 동전은 10엔뿐'],[5,'#D6A63A',22,1,'금색 + 구멍','50엔과 헷갈리면 색 보기'],[1,'#E3E6E9',20,0,'가볍고 하얀 은색','자판기에서 안 받는 곳 많음']];
+const COINS=[[500,'radial-gradient(circle,#D8B54E 0 58%,#C9CED3 60%)',26.5,0,'가장 커요','가운데 금색 (옛 것은 전체 금색)'],[100,'#C3C8CD',22.6,0,'은색, 꽃 그림','가장 자주 써요'],[50,'#CDD2D6',21,1,'은색 + 구멍','100엔과 헷갈리면 구멍 보기'],[10,'#B8693A',23.5,0,'구리색','갈색 동전은 10엔뿐'],[5,'#D6A63A',22,1,'금색 + 구멍','숫자 없이 한자 五円'],[1,'#E3E6E9',20,0,'가볍고 하얀 은색','자판기에서 안 받는 곳 많음']];
 const MONEY=[10000,5000,1000,500,100,50,10,5,1];
 const mCol=v=>(NOTES.find(n=>n[0]===v)||COINS.find(c=>c[0]===v))[1];
 function mSplit(y){const r=[];MONEY.forEach(v=>{const n=Math.floor(y/v);if(n){r.push([v,n]);y-=v*n}});return r}
@@ -1182,9 +1182,9 @@ const won=y=>'약 '+Math.round(y*INFO.rate).toLocaleString()+'원';
 let cashTab=store.get('cashTab',0),cashTax=1,cashPaid=0;
 function cashOv(t){
  if(t!==undefined){cashTab=t;store.set('cashTab',t)}
- const see=`<div class="phr"><h4>지폐 3가지</h4><div class="nts">${NOTES.map(n=>`<div class="nt"><div class="pic" style="background:${n[1]};width:${n[0]===10000?104:n[0]===5000?101:98}px"><b>${n[0].toLocaleString()}</b><span>${n[2]}</span></div><div class="d"><b>${n[0].toLocaleString()}엔 · ${won(n[0])}</b>새 지폐 얼굴: ${n[3]}<br>${n[4]}</div></div>`).join('')}</div>
+ const see=`<div class="phr"><h4>지폐 3가지</h4><div class="nts">${NOTES.map(n=>`<div class="nt"><b>${n[0].toLocaleString()}엔 · ${won(n[0])}</b><div class="nps"><figure><img src="money/n${n[0]}.jpg" alt="새 ${n[0]}엔 지폐 견본" loading="lazy"><figcaption><b>새 지폐</b> · ${n[3]}</figcaption></figure><figure><img src="money/o${n[0]}.jpg" alt="옛 ${n[0]}엔 지폐 견본" loading="lazy"><figcaption><b>옛 지폐</b> · ${n[4].replace('옛 지폐: ','')}</figcaption></figure></div></div>`).join('')}</div>
   <p class="hint" style="margin-top:12px">2024년 7월부터 새 지폐가 나왔고, 옛 지폐도 그대로 쓸 수 있어요. 2,000엔 지폐도 있지만 거의 보기 힘들어요. 큰 돈일수록 종이가 조금 더 길어요.</p></div>
- <div class="phr"><h4>동전 6가지 <small style="font-family:var(--font-body);font-size:14.5px;color:var(--sub)">(크기 비율 그대로)</small></h4><div class="cns">${COINS.map(c=>`<div class="cn"><div class="c ${c[3]?'h':''}" style="width:${Math.round(c[2]*2.3)}px;height:${Math.round(c[2]*2.3)}px;background:${c[1]}">${c[3]?'<i>'+c[0]+'</i>':c[0]}</div><b>${c[0]}엔</b>${c[4]}<br><small>${c[5]}</small></div>`).join('')}</div><a class="btn ln big" style="width:100%;margin-top:14px" target="_blank" rel="noopener" href="https://www.boj.or.jp/note_tfjgs/note/valid/index.htm">📷 진짜 지폐·동전 사진 보기 ↗</a><p class="hint" style="margin-top:8px">일본은행 공식 페이지가 열려요 (일본어 · 인터넷 필요). 앱 그림은 진짜 돈과 헷갈리지 않게 색과 숫자만 담았어요.</p></div>
+ <div class="phr"><h4>동전 6가지 <small style="font-family:var(--font-body);font-size:14.5px;color:var(--sub)">(크기 비율 그대로)</small></h4><div class="cns">${COINS.map(c=>`<div class="cn"><span class="ci"><img src="money/c${c[0]}.jpg" alt="${c[0]}엔 동전 견본" loading="lazy" style="width:${Math.round(c[2]*2.6)}px"><i>見本</i></span><b>${c[0]}엔</b>${c[4]}<br><small>${c[5]}</small></div>`).join('')}</div><a class="btn ln big" style="width:100%;margin-top:14px" target="_blank" rel="noopener" href="https://www.boj.or.jp/note_tfjgs/note/valid/issue.htm">📷 더 크게 보기 (일본은행) ↗</a><p class="hint" style="margin-top:8px">사진 출처: 일본은행 공식 홈페이지. 진짜 돈과 헷갈리지 않도록 '見本(견본)' 표시를 넣은 사진이에요.</p></div>
  <div class="phr"><h4>가격표 읽는 법</h4><dl class="kj">
   <dt>円</dt><dd>엔 <small>“1,280円” = 1,280엔</small></dd>
   <dt>千</dt><dd>천 (1,000) <small>“千円” = 1,000엔</small></dd>
