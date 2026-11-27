@@ -295,6 +295,37 @@ textarea{resize:vertical;line-height:1.5}
 .pcard{cursor:pointer}
 .phr .rd{font-size:16px;color:var(--sea2);font-weight:700}.phr .ko{font-size:16px;color:var(--sub)}
 :root[data-theme=dark] .phr .rd{color:var(--sea)}
+/* 일본 돈 보는 법 · 현금 계산 */
+.phr h4{font-family:var(--font-head);font-weight:400;font-size:19px;margin:0 0 10px}
+.nts{display:flex;flex-direction:column;gap:12px}
+.nt{display:flex;gap:12px;align-items:center}
+.nt .pic{flex:none;height:62px;border-radius:8px;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.nt .pic b{font-family:var(--font-num);font-size:22px;line-height:1.1}.nt .pic span{font-size:13px;font-weight:700;opacity:.9}
+.nt .d{font-size:15px;color:var(--sub);line-height:1.5;min-width:0}.nt .d b{display:block;color:var(--tx);font-size:17px}
+.cns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+.cn{text-align:center;font-size:14.5px;color:var(--sub);line-height:1.4}
+.cn .c{margin:0 auto 6px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:800;font-size:13px;color:#2b2b2b;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.15)}
+.cn .c.h::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.cn .c.h i{position:absolute;bottom:5%;font-style:normal;font-size:11px}
+.cn b{display:block;color:var(--tx);font-family:var(--font-num);font-size:17px}
+.cn small{display:block;font-size:14px;line-height:1.4;margin-top:2px}
+.kj{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;font-size:16px}
+.kj dt{font-size:22px;font-weight:800;color:var(--sea2)}:root[data-theme=dark] .kj dt{color:var(--sea)}
+.kj dd{margin:0;color:var(--tx)}.kj dd small{display:block;color:var(--sub);font-size:14.5px}
+.cbig{font-family:var(--font-num);font-size:30px;font-weight:800;line-height:1.2}
+.cline{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cline span{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;font-size:15px;font-weight:700}
+.cline span i{width:14px;height:14px;border-radius:50%;flex:none}.cline span i.n{border-radius:3px;width:20px}
+.cin{width:100%;font-family:var(--font-num);font-size:24px;font-weight:800;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--tx);min-height:52px}
+.cin:focus{outline:none;border-color:var(--sea)}
+.ctax{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.ctax button,.cpay button{font:inherit;font-weight:800;font-size:14.5px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);cursor:pointer;line-height:1.25;transition:transform .12s}
+.ctax button.on{background:var(--sun);border-color:var(--sunt);color:var(--sunt)}
+.ctax button:active,.cpay button:active{transform:translateY(2px)}
+.cpay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.cres{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:16px}
+.cres .ok{color:var(--ok);font-weight:800}.cres .wn{color:var(--warn);font-weight:800}
+.ctips li{margin:0 0 8px 2px;font-size:16px;line-height:1.6;list-style:none}
 .mzb{display:flex;align-items:center;gap:10px;margin-bottom:10px}.mzb span{flex:1;text-align:center;font-weight:800;font-size:18px}.mzb .btn{min-height:46px}
 .rtp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rtp label{display:block;font-size:12.5px;font-weight:800;color:var(--sub);margin-bottom:3px}.rtp select{width:100%;min-width:0;padding:10px 8px;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:#222}
 .rtb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.rtb .btn{padding:8px 12px;min-height:40px;font-size:14px}
@@ -393,6 +424,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
    <div class="cq"><button onclick="calcSet(1000)">¥1,000</button><button onclick="calcSet(5000)">¥5,000</button><button onclick="calcSet(10000)">¥10,000</button><button onclick="calcSet(50000)">¥50,000</button></div>
    <div class="crt">오늘 환율 ¥100 = <input id="rt" type="number" inputmode="numeric" aria-label="100엔당 원"> 원</div>
   </div>
+  <button class="btn ln big" style="width:100%;margin-bottom:14px" onclick="cashOv()">💴 일본 돈 보는 법 · 현금 계산</button>
   <div class="q"><button onclick="quick('지하철',820,'move')">🚇 지하철<br>¥820</button><button onclick="quick('편의점',600,'food')">🏪 편의점<br>¥600</button><button onclick="quick('커피',500,'food')">☕ 커피<br>¥500</button></div>
   <button class="btn ln big" style="margin-top:14px" onclick="recOv()">🧾 영수증 모아보기 (날짜·가게별)</button>
   <ul class="exl" id="exl"></ul>
@@ -611,6 +643,10 @@ const GUIDE=[
   steps:['편의점 세븐일레븐 안의 “Seven Bank” ATM을 찾아요','한국 카드(해외 출금 가능)를 넣어요','화면 언어를 한국어로 바꿔요 (10개 넘는 언어 지원)','“출금”을 누르고 계좌를 골라요','엔화(JPY)로 받는 쪽을 골라요 (원화로 결제하면 수수료가 더 붙을 수 있어요)','비밀번호와 금액을 넣고, 카드·영수증·돈을 모두 챙겨요'],
   tip:['한 번에 최대 ¥100,000 (마그네틱 카드는 ¥30,000)로 안내돼요','ATM 수수료는 ¥110 또는 ¥220으로 자료가 달라요 → 출발 전 확인 필요','내 카드사에서 받는 해외 수수료도 따로 있을 수 있어요'],
   link:['세븐뱅크 공식 안내','https://www.sevenbank.co.jp/oos/adv/intlcard02/en/']},
+ {id:'cash',grp:'arrive',i:'💴',t:'일본 돈 보는 법 · 현금 내기',sum:'지폐·동전 구별하고 거스름돈 확인',
+  steps:['지폐는 3가지예요: 1,000엔(파랑) · 5,000엔(보라) · 10,000엔(갈색)','동전은 6가지예요. 구멍 뚫린 건 5엔(금색)과 50엔(은색), 가장 큰 건 500엔','가격표의 「税込」는 세금 포함, 「税抜」는 세금을 더 내야 하는 가격이에요','계산대의 작은 접시(트레이)에 돈을 올려 놓고, 거스름돈은 그 자리에서 세어 봐요'],
+  tip:['아래 버튼의 “계산 도우미”에 가격을 넣으면 어떤 돈을 내면 되는지, 거스름돈이 얼마인지 알려 줘요','2024년에 새 지폐가 나왔지만 옛 지폐도 그대로 쓸 수 있어요'],
+  act:['💴 돈 그림표 · 계산 도우미 열기','cashOv()']},
  {id:'tax',grp:'back',i:'🛍️',t:'면세 쇼핑 (2026년 11월부터 바뀜)',sum:'지금은 “먼저 세금 내고 나중에 돌려받기”',f:'chk',
   steps:['면세 가능한 가게에서 여권을 보여 줘요 (한 가게에서 하루 합계 ¥5,000 이상)','계산할 때 세금을 포함해 먼저 내요','일본을 나갈 때 공항에서 세관 확인을 받으면 세금이 돌아와요','영수증과 여권을 끝까지 갖고 있어요'],
   tip:['우리 여행(11/30~12/2)은 새 방식이 적용되는 날짜예요','예전의 “봉투 봉인”과 소비품 ¥500,000 한도는 없어졌다고 안내돼요','공항에서 해야 하는 절차와 시간은 출발 전에 꼭 다시 확인해요 → 확인 필요']},
@@ -877,6 +913,7 @@ function guideHTML(){
  return GUIDE.map((x,k)=>`<article class="gcard" id="g-${x.id}"><button onclick="tog('${x.id}')" aria-expanded="false"><span class="ph" style="background:linear-gradient(135deg,${GP[k%5]})">${x.i}</span><span class="tx"><b>${x.t}</b><span>${GROUPS.find(g=>g[0]===x.grp)[1]} · ${x.sum}</span></span><span class="chev">▼</span></button>
   <div class="more"><div><div class="in"><ol>${x.steps.map(s=>`<li>${s}</li>`).join('')}</ol><ul class="tips">${x.tip.map(s=>`<li>💡 ${s}</li>`).join('')}</ul>
   <div class="meta">${x.f==='chk'?'<span class="flag">출발 전 확인 필요</span>':''}<span>확인한 날 ${CHECKED}</span></div>
+  ${x.act?`<p style="margin-top:12px"><button class="btn" onclick="${x.act[1]}">${x.act[0]}</button></p>`:''}
   ${x.link?`<p style="margin-top:12px"><a class="btn" href="${x.link[1]}" target="_blank" rel="noopener">${x.link[0]} ↗</a></p>`:''}</div></div></div></article>`).join('');
 }
 function tog(id,force){const t=$('#g-'+id);const o=force!==undefined?force:!t.classList.contains('open');t.classList.toggle('open',o);t.querySelector('button').setAttribute('aria-expanded',o)}
@@ -1133,6 +1170,58 @@ function taxOv(){
  <p class="hint">기준은 “한 가게에서 하루 합계 ¥5,000 이상”으로 안내돼요. 세금을 포함한 금액인지, 환급 방식(2026년 11월부터 바뀜)은 가게·공식 안내에서 <b>출발 전 확인 필요</b>.</p>
  <button class="btn ln big" style="margin-top:12px" onclick="closeOv();go(5);showPh(0)">다른 여행 일본어도 보기 →</button>
  <button class="btn big" style="margin-top:12px" onclick="closeOv();toGuide('tax')">면세 가이드 보기 →</button>`);
+}
+/* ---------- 일본 돈 보는 법 · 현금 계산 ---------- */
+const NOTES=[[10000,'#8A5A33','万円','시부사와 에이이치','옛 지폐: 후쿠자와 유키치'],[5000,'#7A4FA3','五千円','쓰다 우메코','옛 지폐: 히구치 이치요'],[1000,'#2F64A8','千円','기타사토 시바사부로','옛 지폐: 노구치 히데요']];
+const COINS=[[500,'radial-gradient(circle,#D8B54E 0 58%,#C9CED3 60%)',26.5,0,'가장 커요','가운데 금색 (옛 것은 전체 금색)'],[100,'#C3C8CD',22.6,0,'은색, 꽃 그림','가장 자주 써요'],[50,'#CDD2D6',21,1,'은색 + 구멍','100엔과 헷갈리면 구멍 보기'],[10,'#B8693A',23.5,0,'구리색','갈색 동전은 10엔뿐'],[5,'#D6A63A',22,1,'금색 + 구멍','50엔과 헷갈리면 색 보기'],[1,'#E3E6E9',20,0,'가볍고 하얀 은색','자판기에서 안 받는 곳 많음']];
+const MONEY=[10000,5000,1000,500,100,50,10,5,1];
+const mCol=v=>(NOTES.find(n=>n[0]===v)||COINS.find(c=>c[0]===v))[1];
+function mSplit(y){const r=[];MONEY.forEach(v=>{const n=Math.floor(y/v);if(n){r.push([v,n]);y-=v*n}});return r}
+function mLine(parts){return `<div class="cline">${parts.map(([v,n])=>`<span><i class="${v>=1000?'n':''}" style="background:${mCol(v)}"></i>${v.toLocaleString()}엔 × ${n}${v>=1000?'장':'개'}</span>`).join('')}</div>`}
+const won=y=>'약 '+Math.round(y*INFO.rate).toLocaleString()+'원';
+let cashTab=store.get('cashTab',0),cashTax=1,cashPaid=0;
+function cashOv(t){
+ if(t!==undefined){cashTab=t;store.set('cashTab',t)}
+ const see=`<div class="phr"><h4>지폐 3가지</h4><div class="nts">${NOTES.map(n=>`<div class="nt"><div class="pic" style="background:${n[1]};width:${n[0]===10000?104:n[0]===5000?101:98}px"><b>${n[0].toLocaleString()}</b><span>${n[2]}</span></div><div class="d"><b>${n[0].toLocaleString()}엔 · ${won(n[0])}</b>새 지폐 얼굴: ${n[3]}<br>${n[4]}</div></div>`).join('')}</div>
+  <p class="hint" style="margin-top:12px">2024년 7월부터 새 지폐가 나왔고, 옛 지폐도 그대로 쓸 수 있어요. 2,000엔 지폐도 있지만 거의 보기 힘들어요. 큰 돈일수록 종이가 조금 더 길어요.</p></div>
+ <div class="phr"><h4>동전 6가지 <small style="font-family:var(--font-body);font-size:14.5px;color:var(--sub)">(크기 비율 그대로)</small></h4><div class="cns">${COINS.map(c=>`<div class="cn"><div class="c ${c[3]?'h':''}" style="width:${Math.round(c[2]*2.3)}px;height:${Math.round(c[2]*2.3)}px;background:${c[1]}">${c[3]?'<i>'+c[0]+'</i>':c[0]}</div><b>${c[0]}엔</b>${c[4]}<br><small>${c[5]}</small></div>`).join('')}</div></div>
+ <div class="phr"><h4>가격표 읽는 법</h4><dl class="kj">
+  <dt>円</dt><dd>엔 <small>“1,280円” = 1,280엔</small></dd>
+  <dt>千</dt><dd>천 (1,000) <small>“千円” = 1,000엔</small></dd>
+  <dt>万</dt><dd>만 (10,000) <small>“1万円” = 10,000엔</small></dd>
+  <dt>税込</dt><dd>세금 포함 가격 <small>이 숫자 그대로 내면 돼요</small></dd>
+  <dt>税抜</dt><dd>세금 빼고 적은 가격 <small>“税別”, “本体価格”도 같은 뜻 → 계산할 때 세금이 더 붙어요</small></dd></dl>
+  <p class="hint" style="margin-top:10px">세금은 보통 10%, 포장해 가는 음식·마트 식품은 8%예요. “1,000円(税込1,100円)”처럼 둘 다 쓰여 있으면 괄호 안 숫자를 내요.</p></div>
+ <div class="phr"><h4>계산할 때 알아 두면 좋아요</h4><ul class="ctips" style="padding:0;margin:0">
+  <li>🪙 계산대의 작은 접시(트레이)에 돈을 올려 놓아요. 손으로 직접 주지 않아도 돼요.</li>
+  <li>🧾 거스름돈은 영수증과 함께 줘요. 자리를 뜨기 전에 한 번 세어 봐요.</li>
+  <li>👛 동전이 금방 쌓여요. 편의점 같은 곳에서 동전부터 먼저 쓰면 지갑이 가벼워져요.</li>
+  <li>🥤 자판기는 1엔·5엔 동전을 받지 않는 경우가 많아요.</li></ul></div>`;
+ const calc=`<div class="phr"><h4>① 가격을 넣어요</h4><input class="cin" id="cp" type="number" inputmode="numeric" placeholder="가격표 숫자 (엔)" aria-label="가격(엔)" oninput="cashCalc()">
+  <div class="ctax" role="group" aria-label="가격표에 세금이 들어 있나요">${[[1,'税込<br>그대로'],[1.1,'税抜<br>+10%'],[1.08,'税抜 음식<br>+8%']].map(([r,l])=>`<button class="${cashTax===r?'on':''}" onclick="cashTax=${r};document.querySelectorAll('.ctax button').forEach(b=>b.classList.remove('on'));this.classList.add('on');cashCalc()">${l}</button>`).join('')}</div>
+  <p class="hint" style="margin:8px 0 0">세금을 더하면 가게마다 1엔쯤 차이 날 수 있어요. 계산대 화면 숫자가 정답이에요.</p>
+  <div id="cpr" class="cres">가격을 넣으면 낼 돈을 알려 줘요.</div></div>
+ <div class="phr"><h4>② 낸 돈을 눌러요</h4><p class="hint" style="margin:-4px 0 0">누를 때마다 더해져요. 거스름돈이 맞는지 확인해요.</p>
+  <div class="cpay">${[10000,5000,1000,500,100,50,10].map(v=>`<button onclick="cashAdd(${v})">+${v.toLocaleString()}</button>`).join('')}<button onclick="cashAdd(0)">다시</button></div>
+  <div id="cpd" class="cres">아직 낸 돈이 없어요.</div></div>`;
+ openOv(`<div class="ph2"><b>💴 일본 돈 보는 법</b><button class="x" onclick="closeOv()" aria-label="닫기">✕</button></div>
+ <div class="mtabs" style="margin:0 0 14px"><button class="${cashTab?'':'on'}" onclick="cashOv(0)">돈 알아보기</button><button class="${cashTab?'on':''}" onclick="cashOv(1)">계산 도우미</button></div>
+ ${cashTab?calc:see}
+ <p class="hint">환율은 앱에 저장된 값(¥100 = ${Math.round(INFO.rate*100)}원)으로 계산해요. 가계부 탭에서 바꿀 수 있어요.</p>`);
+ if(cashTab)cashCalc();
+}
+function cashPrice(){return Math.floor((+($('#cp')||{}).value||0)*cashTax+1e-6)}
+function cashAdd(v){cashPaid=v?cashPaid+v:0;cashCalc()}
+function cashCalc(){
+ const p=cashPrice(),a=$('#cpr'),b=$('#cpd');if(!a)return;
+ if(!p){a.innerHTML='가격을 넣으면 낼 돈을 알려 줘요.'}
+ else{const up=Math.ceil(p/1000)*1000;
+  a.innerHTML=`<div>낼 돈 ${cashTax>1?'(세금 포함)':''}</div><div class="cbig">¥${p.toLocaleString()}</div><div class="hint" style="margin:0">${won(p)}</div>
+  <div style="margin-top:10px;font-weight:800">딱 맞게 내려면</div>${mLine(mSplit(p))}
+  ${up>p?`<div style="margin-top:10px;font-weight:800">지폐로만 내면 → ¥${up.toLocaleString()}</div>${mLine(mSplit(up))}<div class="hint" style="margin:6px 0 0">거스름돈 ¥${(up-p).toLocaleString()}</div>`:''}`}
+ if(!cashPaid){b.innerHTML='아직 낸 돈이 없어요.';return}
+ const ch=cashPaid-p;
+ b.innerHTML=`<div>낸 돈 <b style="font-family:var(--font-num)">¥${cashPaid.toLocaleString()}</b></div>`+(!p?'<div class="hint">위에 가격도 넣어 주세요.</div>':ch<0?`<div class="wn">¥${(-ch).toLocaleString()} 모자라요</div>`:ch===0?'<div class="ok">딱 맞아요 ✓ 거스름돈 없음</div>':`<div style="margin-top:6px">받을 거스름돈</div><div class="cbig ok">¥${ch.toLocaleString()}</div>${mLine(mSplit(ch))}`);
 }
 function taxCalc(){const v=+$('#tc').value||0,r=5000-v;$('#tcr').textContent=!v?'금액을 넣어 보세요.':(r>0?'¥'+r.toLocaleString()+' 더 사면 기준을 넘어요':'기준(¥5,000)을 넘었어요 ✓ 면세 물어보기')}
 let addrLang=store.get('addrLang','ja');
