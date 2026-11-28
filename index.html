@@ -259,8 +259,11 @@ body.mapmode #ms{display:block}
 .rn,.rn0{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;font:800 13px/1 var(--font-num);color:#fff;font-style:normal;border:2px solid var(--card)}
 .rn0{background:var(--bg);font-size:13px;border-color:var(--line)}
 .rall{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:2px solid var(--line)}
-.rall span{font-weight:800;font-size:14px;flex:1 1 100%}
+.rall>span{font-weight:800;font-size:14px;flex:1 1 100%}
 .rall .btn{min-height:38px;font-size:13.5px;padding:6px 12px}
+.rpart{display:flex;align-items:center;gap:8px;flex:1 1 100%;flex-wrap:wrap}
+.rord{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13.5px;font-weight:700;min-width:0}
+.ro{display:inline-flex;align-items:center;gap:4px}
 .rtip,.rnone{margin:8px 0 2px;font-size:13px;line-height:1.55;color:var(--sub)}
 .mk .rn{position:absolute;left:6px;top:-32px;box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
 .mk.rt .pi{border-width:4px}
@@ -796,7 +799,8 @@ function Drawer(sheet,handle,o){
 }
 const hv=(a,b)=>{const t=x=>x*Math.PI/180,R=6371,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 /* 숙소에서 1.5km 안이면 걷기, 아니면 대중교통으로 길찾기 */
-const gmap=p=>{const h=PLACES.find(x=>x.home);const km=(h&&p.lat!=null)?hv(h,p):9;const q=p.lat!=null?p.lat+','+p.lng:encodeURIComponent(p.n);return 'https://www.google.com/maps/dir/?api=1&destination='+q+'&travelmode='+(km<1.5?'walking':'transit')};
+const GHL='&hl=ko';
+const gmap=p=>{const h=PLACES.find(x=>x.home);const km=(h&&p.lat!=null)?hv(h,p):9;const q=p.lat!=null?p.lat+','+p.lng:encodeURIComponent(p.n);return 'https://www.google.com/maps/dir/?api=1&destination='+q+'&travelmode='+(km<1.5?'walking':'transit')+GHL};
 
 </script>
 <script>
@@ -939,7 +943,7 @@ function syncHotel(){const h=PLACES.find(p=>p.home);if(h){h.n=INFO.hotelKo||'우
 syncHotel();
 const done=new Set(store.get('done',[]));
 const spent=store.get('spent',[]);
-const hotelHref=()=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((INFO.hotelEn||'')+' '+(INFO.addr||''));
+const hotelHref=()=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((INFO.hotelEn||'')+' '+(INFO.addr||''))+GHL;
 const mapsHref=p=>p.home?hotelHref():gmap(p);
 
 function distText(p){
@@ -1026,15 +1030,16 @@ function moveOrd(id,dir){
  savePlaces();render();if(railBuilt){OMap.refresh();if(rDay)routeShow(rDay,1)}
 }
 /* 구글 지도 길찾기 주소: 1.5km 안이면 걷기, 아니면 대중교통 */
+/* 구글 지도 글자를 한국어로 (주소 칸은 구글이 일본어로 보여 줄 수 있어 앱에 순서를 따로 적어 줌) */
 const ll=p=>p.lat+','+p.lng;
-const legHref=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+ll(a)+'&destination='+ll(b)+'&travelmode='+(hv(a,b)<1.5?'walking':'transit');
+const legHref=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+ll(a)+'&destination='+ll(b)+'&travelmode='+(hv(a,b)<1.5?'walking':'transit')+GHL;
 /* 하루 전체: 휴대폰 웹에서는 들르는 곳이 3곳까지라 5곳씩 끊어 1부·2부로 (끝 장소가 다음 부의 출발) — 구글 공식 문서 확인 2026-11-28 */
 function dayHrefs(L){
  const h=PLACES.find(x=>x.home),pts=[h,...L,h],out=[];
  for(let i=0;i<pts.length-1;i+=4){
   const seg=pts.slice(i,i+5);if(seg.length<2)break;
   const mid=seg.slice(1,-1);
-  out.push('https://www.google.com/maps/dir/?api=1&origin='+ll(seg[0])+'&destination='+ll(seg[seg.length-1])+(mid.length?'&waypoints='+mid.map(p=>p.lat+'%2C'+p.lng).join('%7C'):''));
+  out.push('https://www.google.com/maps/dir/?api=1&origin='+ll(seg[0])+'&destination='+ll(seg[seg.length-1])+(mid.length?'&waypoints='+mid.map(p=>p.lat+'%2C'+p.lng).join('%7C'):'')+GHL);
  }
  return out;
 }
@@ -1063,7 +1068,7 @@ function routePanel(){
  const legs=pts.slice(0,-1).map((a,i)=>{const b=pts[i+1],km=hv(a,b);
   return `<li><span class="rleg">${n(i)}<span class="rar">→</span>${n(i+1)}<span class="rnm">${esc(i+1===pts.length-1?'숙소로':b.s||b.n)}<small>약 ${km<1?Math.round(km*1000)+'m':km.toFixed(1)+'km'} · ${km<1.5?'걷기':'전철·버스'}</small></span></span><a class="btn" target="_blank" rel="noopener" href="${legHref(a,b)}">길찾기 ↗</a></li>`}).join('');
  const hs=dayHrefs(L);
- e.innerHTML=head+days+`<ol class="rlegs">${legs}</ol><div class="rall"><span>하루 동선 한 번에 보기</span>${hs.map((u,i)=>`<a class="btn ln" target="_blank" rel="noopener" href="${u}">${hs.length>1?(i+1)+'부 ':'구글 지도 '}↗</a>`).join('')}</div><p class="rtip">실제로 이동할 때는 칸마다 <b>길찾기</b>를 눌러요. 한 번에 보기는 전체 길을 훑어보는 용도예요${hs.length>1?' (휴대폰에서는 한 번에 3곳까지만 들를 수 있어 나눴어요)':''}.</p>`;
+ e.innerHTML=head+days+`<ol class="rlegs">${legs}</ol><div class="rall"><span>하루 동선 한 번에 보기</span>${hs.map((u,i)=>{const a=i*4,b=Math.min(a+4,pts.length-1),ord=pts.slice(a,b+1).map((p,k)=>{const j=a+k;return `<span class="ro">${n(j)}${esc(j===0?'숙소':j===pts.length-1?'숙소':p.s||p.n)}</span>`}).join('<span class="rar">→</span>');return `<div class="rpart"><a class="btn ln" target="_blank" rel="noopener" href="${u}">${hs.length>1?(i+1)+'부 ':'구글 지도 '}↗</a><span class="rord">${ord}</span></div>`}).join('')}</div><p class="rtip">구글 지도에서는 <b>맨 위 칸이 출발, 맨 아래 칸이 도착</b>이고 들르는 곳은 그 사이(⋮)에 접혀 있어요. 주소가 일본어로 나와도 순서는 위에 적힌 그대로예요. 실제로 이동할 때는 칸마다 <b>길찾기</b>를 눌러요${hs.length>1?' (휴대폰에서는 한 번에 3곳까지만 들를 수 있어 나눴어요)':''}.</p>`;
 }
 function routeGo(dk){rOpen=false;go(1);setTimeout(()=>{if(lOn)listSet(false);routeShow(dk)},60)}
 /* 직접 만든 할 일: INFO.todos=[[아이디,글,날짜칸(pre/d0/d1/d2)],…] (정보와 함께 같이 쓰기로 동기화) */
