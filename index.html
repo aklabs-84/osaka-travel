@@ -2146,20 +2146,27 @@ function importAll(f){
 /* ---------- 동행자와 같이 쓰기 (구글 시트 중계) ---------- */
 /* 항목마다 {v:내용(글자), u:고친 시각}. v=null 은 "지웠다"는 표시. 시각이 큰 쪽이 이김. 여권·비상연락·QR은 보내지 않음 */
 const SYNC_KEYS=['places','info','done','spent'],SYNC_PRIVATE=['pEn','pExp','emerg'];
+/* 짐·내 할 일 목록은 통째로 보내면 두 사람이 동시에 고칠 때 한쪽이 지워져서, 한 줄씩 따로 맞춘다.
+   서버 칸(inf)은 그대로 쓰고 이름표만 'pack#아이디', 'todos#아이디'로 나눈다 */
+const SYNC_LISTS=['pack','todos'],SYNC_CATS=['pl','sp','dn','inf'];
 let syncing=false,syncUiOn=false,syncAgain=false,syncApplying=false,syncTimer=null,syncMsg='';
 const syncCfg=()=>store.get('sync',{url:'',code:'',on:false,last:0});
 function syncCur(){
- const c={pl:{},sp:{},dn:{},inf:{}};
+ const c={};SYNC_CATS.forEach(k=>c[k]={});
  PLACES.forEach(p=>c.pl[p.id]=JSON.stringify(p));
  spent.forEach(e=>c.sp[e.t]=JSON.stringify(e));
  done.forEach(id=>c.dn[id]='1');
- Object.keys(INFO).forEach(k=>{if(!SYNC_PRIVATE.includes(k))c.inf[k]=JSON.stringify(INFO[k])});
+ Object.keys(INFO).forEach(k=>{if(!SYNC_PRIVATE.includes(k)&&!SYNC_LISTS.includes(k)&&!k.includes('#'))c.inf[k]=JSON.stringify(INFO[k])});
+ SYNC_LISTS.forEach(L=>{const a=INFO[L];if(Array.isArray(a))a.forEach(m=>{if(m&&m[0])c.inf[L+'#'+m[0]]=JSON.stringify(m)})});
  return c;
 }
 function syncLocalDoc(){
- const cur=syncCur(),base=store.get('syncbase',null),now=Date.now(),doc={pl:{},sp:{},dn:{},inf:{}};
+ const cur=syncCur(),base=store.get('syncbase',null),now=Date.now(),doc={};SYNC_CATS.forEach(k=>doc[k]={});
+ /* 처음 한 줄씩으로 바뀔 때: 예전 '통째 목록' 기록에서 줄마다 원래 시각을 이어받는다 (안 그러면 모든 줄이 '방금 고침'이 되어 다른 폰의 새 체크를 덮음) */
+ const old={};
+ if(base&&base.inf)SYNC_LISTS.forEach(L=>{const b=base.inf[L];if(!b||b.v===null||Object.keys(base.inf).some(x=>x.startsWith(L+'#')))return;try{JSON.parse(b.v).forEach(m=>{if(m&&m[0])old[L+'#'+m[0]]={v:JSON.stringify(m),u:b.u}})}catch(e){}});
  Object.keys(doc).forEach(cat=>{
-  const bc=(base&&base[cat])||{};
+  const bc=Object.assign({},cat==='inf'?old:{},(base&&base[cat])||{});
   Object.keys(cur[cat]).forEach(k=>{const b=bc[k];doc[cat][k]={v:cur[cat][k],u:b&&b.v===cur[cat][k]?b.u:(base?now:0)}});
   Object.keys(bc).forEach(k=>{if(k in cur[cat])return;const b=bc[k];doc[cat][k]={v:null,u:b.v===null?b.u:now}});
  });
@@ -2178,7 +2185,17 @@ function syncApply(D){
   spent.splice(0,spent.length,...sp);
   done.clear();Object.keys(D.dn||{}).forEach(k=>{if(D.dn[k].v!==null)done.add(k)});
   const wb=JSON.stringify(INFO.wish||null);
-  Object.keys(D.inf||{}).forEach(k=>{if(D.inf[k].v!==null&&!SYNC_PRIVATE.includes(k))INFO[k]=JSON.parse(D.inf[k].v)});
+  const DI=D.inf||{},IK=Object.keys(DI);
+  IK.forEach(k=>{if(DI[k].v===null||SYNC_PRIVATE.includes(k)||k.includes('#'))return;if(SYNC_LISTS.includes(k)&&IK.some(x=>x.startsWith(k+'#')))return;INFO[k]=JSON.parse(DI[k].v)});   /* 예전 방식(통째) 목록은 한 줄씩 자료가 아직 없을 때만 */
+  SYNC_LISTS.forEach(L=>{
+   const ks=IK.filter(x=>x.startsWith(L+'#'));if(!ks.length)return;
+   const R={};ks.forEach(x=>R[x.slice(L.length+1)]=DI[x]);
+   const old=Array.isArray(INFO[L])?INFO[L]:[],seen=new Set(),out=[];
+   old.forEach(m=>{const e=m&&R[m[0]];if(e&&e.v!==null){out.push(JSON.parse(e.v));seen.add(m[0])}});   /* 내 폰의 순서는 그대로 */
+   Object.keys(R).filter(k=>!seen.has(k)&&R[k].v!==null).sort().forEach(k=>out.push(JSON.parse(R[k].v)));   /* 새로 생긴 줄은 뒤에 */
+   INFO[L]=out;
+  });
+  Object.keys(INFO).forEach(k=>{if(k.includes('#'))delete INFO[k]});
   if(JSON.stringify(INFO.wish||null)!==wb){wishLoad();try{wishClose()}catch(e){}}
   kindsRebuild();vwHTML();
   store.set('places',PLACES);store.set('spent',spent);store.set('done',[...done]);store.set('info',INFO);
@@ -2279,7 +2296,7 @@ async function syncNow(manual){
  try{
   ui('up');
   if(!navigator.onLine)throw new Error('offline');
-  const loc=syncLocalDoc(),sent=JSON.stringify(loc),base=store.get('syncbase',null)||{},rows=[];
+  const curSent=JSON.stringify(syncCur()),loc=syncLocalDoc(),sent=JSON.stringify(loc),base=store.get('syncbase',null)||{},rows=[];
   Object.keys(loc).forEach(cat=>Object.keys(loc[cat]).forEach(k=>{const e=loc[cat][k],b=(base[cat]||{})[k];if(!b||b.v!==e.v||b.u!==e.u)rows.push({c:cat,k,v:e.v,u:e.u})}));
   for(let i=0;i<rows.length;i+=400)await sbRpc('trip_push',{p_trip:c.trip,p_rows:rows.slice(i,i+400)});
   pushed=rows.length;
@@ -2293,7 +2310,7 @@ async function syncNow(manual){
    if(!since||r.ts>since)since=r.ts;
   });
   if(manual||syncUiOn)await new Promise(r=>setTimeout(r,500));
-  if(changed||JSON.stringify(syncLocalDoc())!==sent){syncAgain=true}   /* 보내는 동안 또 고쳤으면 덮지 않고 다시 */
+  if(changed||JSON.stringify(syncCur())!==curSent){syncAgain=true}   /* 보내는 동안 또 고쳤으면 덮지 않고 다시 (시각 말고 내용만 비교 — 시각은 매번 달라 끝없이 되풀이됨) */
   else if(need)syncApply(D);
   else store.set('syncbase',D);
   const n=syncCfg();n.last=Date.now();n.since=since;store.set('sync',n);syncMsg='';
