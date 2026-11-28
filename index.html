@@ -997,7 +997,7 @@ function tlHTML(d){
  return slots.map(([em,lb,key])=>{
   const fx=((FIX[d.k]||{})[key]||[]).map(guideCard).join('');
   const ps=PLACES.filter(p=>p.day===d.k&&p.slot===key&&pShow(p)).sort((a,b)=>ordOf(a)-ordOf(b)).map(postcard).join('');
-  const add=key==='arr'?'':`<button class="addslot" onclick="openSheet(null,{day:'${d.k}',slot:'${key}'})">＋ ${lb}에 갈 곳 추가</button>`;
+  const add=key==='arr'?'':`<button class="addslot" onclick="openPick('${d.k}','${key}')">＋ ${lb}에 갈 곳 추가</button>`;
   return `<div class="slot"><div class="when"><i>${em}</i></div><h3>${lb}</h3>${fx}${ps}${add}</div>`;
  }).join('')+(RCOL[d.k]&&routePts(d.k).length?`<button class="routego" style="--rc:${RCOL[d.k]}" onclick="routeGo('${d.k}')">🧭 이 날 동선 지도에서 보기 <small>${routePts(d.k).length}곳 · 숙소에서 출발해 숙소로</small></button>`:'');
 }
@@ -1416,6 +1416,52 @@ function openSheet(id,pre){
  draft=p?Object.assign({},p,{_edit:id}):Object.assign({id:'',o:twoOn()?WHO.me:'',n:'',c:'shop',i:'🛍',memo:'',link:'',tax:'',day:'',slot:'',lat:null,lng:null,d:''},pre||{});
  showSheet();
 }
+/* ---------- 일정 칸의 ＋ : 내 장소·⭐후보에서 검색/종류로 골라 넣기 (없으면 직접 입력) ---------- */
+let pk={day:'',slot:'',q:'',src:'all',k:'all'};
+function openPick(day,slot){
+ pk={day,slot,q:'',src:'all',k:'all'};
+ const dl=(RDAY.find(r=>r[0]===day)||[])[1]||'',sl=(BASE.find(b=>b[2]===slot)||[])[1]||'';
+ $('#sheet').innerHTML=`<div class="scrim" onclick="closeSheet()"></div><div class="panel" id="shp"><div class="ph2"><b>${dl} ${sl}에 갈 곳 고르기</b><button class="x" onclick="closeSheet()" aria-label="닫기">✕</button></div>
+ <div class="srch"><input id="pkq" placeholder="이름·동네로 검색" autocomplete="off" oninput="pk.q=this.value;pickList()"></div>
+ <div class="srch"><select id="pks" aria-label="어디서 고를까요" onchange="pk.src=this.value;pickList()" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;font-size:15px"><option value="all">전체</option><option value="my">📍 내 장소</option><option value="wish">⭐ 후보</option></select>
+ <select id="pkk" aria-label="종류" onchange="pk.k=this.value;pickList()" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;font-size:15px"><option value="all">모든 종류</option>${KINDS.map(k=>`<option value="${esc(k[0])}">${esc(k[1])} ${esc(k[2])}</option>`).join('')}</select></div>
+ <div id="pkl"></div>
+ <div class="act"><button class="btn ln big" onclick="pickManual()">✏️ 직접 입력하기</button></div></div>`;
+ $('#sheet').classList.add('on');pickList();
+}
+function pickItems(){
+ const k=wnorm(pk.q),out=[];
+ const ok=t=>!k||wnorm(t).includes(k);
+ if(pk.src!=='wish')PLACES.forEach(p=>{
+  if(p.home||!pShow(p)||(p.day===pk.day&&p.slot===pk.slot))return;
+  if(pk.k!=='all'&&p.c!==pk.k)return;
+  if(!ok(p.n+(p.memo||'')))return;
+  out.push({t:'p',id:p.id,e:p.i,n:p.n,s:p.day?'지금 '+((RDAY.find(r=>r[0]===p.day)||[])[1]||'')+' '+((BASE.find(b=>b[2]===p.slot)||[])[1]||'')+' → 옮기기':'날짜 아직 · '+(p.memo||'').slice(0,30)});
+ });
+ if(pk.src!=='my')WISH.forEach((w,j)=>{
+  if(PLACES.some(p=>wnorm(p.n)===wnorm(w[0])||(p.lat!=null&&hv({lat:w[7],lng:w[8]},p)<0.03)))return;
+  if(pk.k!=='all'&&(WKIND[w[2]]||'do')!==pk.k)return;
+  if(!ok(w[0]+w[1]+w[3]))return;
+  out.push({t:'w',id:j,e:WEMO[w[2]]||'⭐',n:w[0],s:'⭐ 후보 · '+[w[1],w[3],w[4]].filter(Boolean).join(' · ')});
+ });
+ return out;
+}
+function pickList(){
+ const L=pickItems(),b=$('#pkl');if(!b)return;
+ b.innerHTML=L.length?`<p class="loc" style="margin:4px 0 8px">${L.length}곳 · 눌러서 일정에 넣어요</p>`+L.slice(0,40).map(o=>`<button class="rs" onclick="pickGo('${o.t}','${o.id}')"><b>${esc(o.e)} ${esc(o.n)}</b><span>${esc(o.s)}</span></button>`).join('')+(L.length>40?'<p class="loc">더 있어요. 검색으로 좁혀 보세요.</p>':''):'<p class="loc">찾는 장소가 없어요. 아래 “직접 입력하기”를 써 주세요.</p>';
+}
+function pickGo(t,id){
+ let o;
+ if(t==='p'){o=PLACES.find(x=>x.id===id);if(!o)return;o.day=pk.day;o.slot=pk.slot;o.ord=nextOrd(pk.day)}
+ else{
+  const w=WISH[+id];if(!w)return;
+  const c=WKIND[w[2]]||'do';
+  o={id:'u'+Date.now(),n:w[0],s:w[0].slice(0,10),c,i:WEMO[w[2]]||'⭐',lat:w[7],lng:w[8],memo:[w[3],w[4],w[5]].filter(Boolean).join(' · '),link:'',tax:'',day:pk.day,slot:pk.slot,ord:nextOrd(pk.day),d:w[6]||w[1]||'',al:'',ex:'',L:'',code:'',home:0,o:twoOn()?WHO.me:''};
+  PLACES.push(o);
+ }
+ savePlaces();closeSheet();afterChange(o.id);gtoast('일정에 넣었어요');
+}
+function pickManual(){const q=($('#pkq')||{}).value||'';openSheet(null,{day:pk.day,slot:pk.slot,n:q.trim().slice(0,40)})}
 function showSheet(){renderSheet();$('#sheet').classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on')}
 function dr(k,v,re){
