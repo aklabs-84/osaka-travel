@@ -1448,7 +1448,8 @@ function renderSheet(){
  const d=draft,old=$('#shp'),sc=old?old.scrollTop:0;
  const taxf=d.c==='shop'?`<div class="fl"><span>면세 되나요?</span><div class="opts">${[['','아직 몰라요'],['y','가능 ✓'],['n','안 돼요']].map(o=>`<button class="${(d.tax||'')===o[0]?'on':''}" onclick="dr('tax','${o[0]}',1)">${o[1]}</button>`).join('')}</div><p class="hint">가게 입구의 “Tax-free” 표시나 직원에게 물어보고 고르세요.</p></div>`:'';
  $('#sheet').innerHTML=`<div class="scrim" onclick="closeSheet()"></div><div class="panel" id="shp"><div class="ph2"><b>${d._edit?'장소 고치기':'가고 싶은 곳 추가'}</b><button class="x" onclick="closeSheet()" aria-label="닫기">✕</button></div>
- <label class="fl"><span>이름</span><input id="sn" value="${esc(d.n)}" oninput="dr('n',this.value)" placeholder="예: 모리타 만년필" maxlength="40"></label>
+ <label class="fl"><span>이름</span><input id="sn" value="${esc(d.n)}" oninput="dr('n',this.value);wishSug()" placeholder="예: 모리타 만년필" maxlength="40" autocomplete="off"></label>
+ <div id="wsug"></div>
  <div class="fl"><span>어떤 곳이에요?</span><div class="opts">${KINDS.map(k=>`<span class="kc"><button class="${d.c===k[0]?'on':''}" onclick="dr('c','${k[0]}',1)">${esc(k[1])} ${esc(k[2])}</button>${/^k\d/.test(k[0])?`<button class="kx" onclick="kindDel('${k[0]}')" aria-label="${esc(k[2])} 지우기">✕</button>`:''}</span>`).join('')}${(INFO.kinds||[]).length<8?`<button class="kadd" onclick="draft._mk=!draft._mk;renderSheet()">＋ 직접 만들기</button>`:''}</div>
   ${d._mk?`<div class="kmk"><button class="kem" onclick="draft._kp=!draft._kp;renderSheet()" aria-label="이모티콘 고르기">${esc(d._ke||'😀')}</button><input id="kmn" value="${esc(d._kn||'')}" oninput="draft._kn=this.value" placeholder="이름 (6글자까지)" maxlength="6" aria-label="종류 이름"><button class="btn" onclick="kindAdd()">추가</button></div>${d._kp?`<div class="kpk">${EMO.map(g=>`<div class="kg"><small>${g[0]}</small><div>${[...g[1]].map(e=>`<button onclick="kindEmo('${e}')">${e}</button>`).join('')}</div></div>`).join('')}</div>`:'<p class="hint">😀 칸을 눌러 이모티콘을 골라요.</p>'}`:''}</div>
  ${twoOn()?`<div class="fl"><span>누구 장소예요?</span><div class="opts">${[['a',pNames()[0]],['b',pNames()[1]],['','같이']].map(o=>`<button class="${(d.o||'')===o[0]?'on':''}" onclick="dr('o','${o[0]}',1)">${esc(o[1])}</button>`).join('')}</div></div>`:''}
@@ -1466,8 +1467,32 @@ function renderSheet(){
   ${d.day?`<div class="opts" style="margin-top:8px">${BASE.map(b=>`<button class="${(d.slot||'noon')===b[2]?'on':''}" onclick="dr('slot','${b[2]}',1)">${b[0]} ${b[1]}</button>`).join('')}</div>`:''}</div>
  <div class="act"><button class="btn big" onclick="saveSheet()">저장하기</button>${d._edit?'<button class="btn ln big" onclick="delPlace()">이 장소 지우기</button>':''}</div></div>`;
  $('#shp').scrollTop=sc;
+ wishSug();
  if(d._res)showRes();
 }
+/* 이름을 치면 ⭐ 후보 목록에서 찾아서 골라 넣게 (고르면 위치·종류·소개가 같이 채워짐) */
+const wnorm=t=>String(t||'').toLowerCase().replace(/[\s·\-_.()]/g,'');
+function wishMatch(q){
+ const k=wnorm(q);if(!k)return[];
+ return WISH.map((w,j)=>({w,j,s:wnorm(w[0]).startsWith(k)?0:wnorm(w[0]).includes(k)?1:wnorm([w[1],w[3]].join('')).includes(k)?2:9}))
+  .filter(o=>o.s<9).sort((a,b)=>a.s-b.s||a.j-b.j).slice(0,6);
+}
+function wishSug(){
+ const b=$('#wsug');if(!b)return;
+ if(draft._edit||draft._wj!=null){b.innerHTML=draft._wj!=null&&WISH[draft._wj]?`<p class="loc">⭐ 후보에서 골랐어요 ✓ <button class="btn ln" style="padding:4px 10px;margin-left:6px" onclick="wishUnpick()">다시 고르기</button></p>`:'';return}
+ const L=wishMatch(draft.n);
+ b.innerHTML=L.length?`<p class="loc" style="margin:6px 0">⭐ 후보에서 찾았어요 · 눌러서 고르세요</p>`+L.map(({w,j})=>{
+  const has=PLACES.some(p=>p.lat!=null&&hv({lat:w[7],lng:w[8]},p)<0.03);
+  return `<button class="rs" onclick="wishFill(${j})"><b>${WEMO[w[2]]||'⭐'} ${esc(w[0])}${has?' <small>(이미 넣었어요)</small>':''}</b><span>${esc([w[1],w[3],w[4]].filter(Boolean).join(' · '))}</span></button>`}).join(''):'';
+}
+function wishFill(j){
+ const w=WISH[j];if(!w)return;
+ const c=WKIND[w[2]]||'do';
+ draft.n=w[0].slice(0,40);draft.c=c;draft.i=WEMO[w[2]]||'⭐';draft.lat=w[7];draft.lng=w[8];draft.d=w[6]||w[1]||'';
+ if(!(draft.memo||'').trim())draft.memo=[w[3],w[4],w[5]].filter(Boolean).join(' · ');
+ draft._wj=j;draft._res=null;renderSheet();gtoast('후보에서 골랐어요 ✓');
+}
+function wishUnpick(){draft._wj=null;renderSheet();const e=$('#sn');if(e)e.focus()}
 /* 구글 지도 링크 → 이름·좌표 */
 function parseGmap(u){
  let t=u;try{t=decodeURIComponent(u)}catch(e){}
