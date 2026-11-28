@@ -264,6 +264,15 @@ body.mapmode #ms{display:block}
 .rpart{display:flex;align-items:center;gap:8px;flex:1 1 100%;flex-wrap:wrap}
 .rord{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13.5px;font-weight:700;min-width:0}
 .ro{display:inline-flex;align-items:center;gap:4px}
+.rsum{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
+.rsum .btn{min-height:38px;font-size:13.5px;padding:6px 12px}
+.rse{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rse>span{font-weight:800;font-size:13.5px;min-width:34px}
+#rpan .rse button,#rpan .rmv button{min-height:38px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+#rpan .rse button.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.rmv{display:flex;gap:6px;flex:none}
+.rmv button{width:42px;padding:0;font-size:15px}
+.rmv button:disabled{opacity:.35;cursor:default}
 .rtip,.rnone{margin:8px 0 2px;font-size:13px;line-height:1.55;color:var(--sub)}
 .mk .rn{position:absolute;left:6px;top:-32px;box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
 .mk.rt .pi{border-width:4px}
@@ -670,7 +679,7 @@ const WISH0=[
 ];
 
 const OMap=(()=>{
- let map,sel=-1,flt='all',ready=false,mk=[],me=null,opt={},lab=false,hid=[],wOn=false,wFlt='all',wSel=-1,rIdx=null,rCol='#5B4BDB';
+ let map,sel=-1,flt='all',ready=false,mk=[],me=null,opt={},lab=false,hid=[],wOn=false,wFlt='all',wSel=-1,rIdx=null,rEnds=null,rCol='#5B4BDB';
  const applyLab=()=>{if(ready)hid.forEach(id=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',lab?'visible':'none')})};
  const hav=(a,b)=>{const t=x=>x*Math.PI/180,R=6371,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const home=()=>PLACES.find(p=>p.home);
@@ -734,14 +743,17 @@ const OMap=(()=>{
   src.setData(sel>=0&&!PLACES[sel].home?{type:'Feature',geometry:{type:'LineString',coordinates:[[h.lng,h.lat],[PLACES[sel].lng,PLACES[sel].lat]]}}:{type:'FeatureCollection',features:[]});
  }
  /* 하루 동선: 숙소 → ① → ② … → 숙소 를 굵은 선으로 */
- function route(ix,col,keep,top){
-  rIdx=ix||null;if(col)rCol=col;if(!ready)return;
+ function route(ix,col,keep,top,ends){
+  rIdx=ix||null;if(col)rCol=col;if(ends!==undefined)rEnds=ends;if(!ready)return;
   const s=map.getSource('rday');if(!s)return;
-  const h=home(),pts=rIdx&&rIdx.length&&h?[[h.lng,h.lat],...rIdx.map(i=>[PLACES[i].lng,PLACES[i].lat]),[h.lng,h.lat]]:[];
-  s.setData(pts.length?{type:'Feature',geometry:{type:'LineString',coordinates:pts}}:{type:'FeatureCollection',features:[]});
+  const E=rEnds||{},c=p=>[p.lng,p.lat],mid=rIdx&&rIdx.length?rIdx.map(i=>c(PLACES[i])):[];
+  const pts=mid.length?[...(E.s?[c(E.s)]:[]),...mid,...(E.e?[c(E.e)]:[])]:[];
+  /* 공항은 멀어서 화면 맞추기에서 빼요 (선은 그쪽으로 이어짐) */
+  const fp=mid.length?[...[E.s,E.e].filter(p=>p&&p.id!=='kix').map(c),...mid]:[];
+  s.setData(pts.length>1?{type:'Feature',geometry:{type:'LineString',coordinates:pts}}:{type:'FeatureCollection',features:[]});
   map.setPaintProperty('rday','line-color',rCol);
   draw();
-  if(!keep&&pts.length){const b=new maplibregl.LngLatBounds();pts.forEach(c=>b.extend(c));map.fitBounds(b,{padding:{top:(top||80)+34,left:44,right:84,bottom:bottomPad()+50},maxZoom:16,duration:600})}
+  if(!keep&&fp.length){const b=new maplibregl.LngLatBounds();fp.forEach(c=>b.extend(c));map.fitBounds(b,{padding:{top:(top||80)+34,left:44,right:84,bottom:bottomPad()+50},maxZoom:16,duration:600})}
  }
  function init(o){
   opt=o;
@@ -1035,15 +1047,22 @@ function moveOrd(id,dir){
  const q=L[j];
  if(q.slot!==p.slot)p.slot=q.slot;else{L[i]=q;L[j]=p}
  L.forEach((x,k)=>x.ord=k);
- savePlaces();render();if(railBuilt){OMap.refresh();if(rDay)routeShow(rDay,1)}
+ savePlaces();render();if(railBuilt)OMap.refresh();if(rDay)routeShow(rDay,1)
 }
 /* 구글 지도 길찾기 주소: 1.5km 안이면 걷기, 아니면 대중교통 */
 /* 구글 지도 글자를 한국어로 (주소 칸은 구글이 일본어로 보여 줄 수 있어 앱에 순서를 따로 적어 줌) */
 const ll=gq;
 const legHref=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+ll(a)+'&destination='+ll(b)+'&travelmode='+(hv(a,b)<1.5?'walking':'transit')+GHL;
 /* 하루 전체: 휴대폰 웹에서는 들르는 곳이 3곳까지라 5곳씩 끊어 1부·2부로 (끝 장소가 다음 부의 출발) — 구글 공식 문서 확인 2026-11-28 */
-function dayHrefs(L){
- const h=PLACES.find(x=>x.home),pts=[h,...L,h],out=[];
+/* 날마다 출발·도착: 숙소/공항/없음 (INFO.rse로 같이 쓰는 폰에도 저장). 첫날은 공항→숙소, 마지막 날은 숙소→공항이 기본 */
+const RSE_DEF={d0:['air','home'],d2:['home','air']};
+const AIRPT={id:'kix',n:'간사이공항',s:'간사이공항',g:'간사이국제공항 제1터미널',lat:34.4352,lng:135.244};
+const rse=dk=>{const v=(INFO.rse||{})[dk];return Array.isArray(v)&&v.length===2?v:(RSE_DEF[dk]||['home','home'])};
+const endPt=k=>k==='home'?PLACES.find(x=>x.home):k==='air'?AIRPT:null;
+function dayPts(dk){const L=routePts(dk),[a,b]=rse(dk),st=endPt(a),en=endPt(b),o=L.map((p,i)=>({p,k:i+1}));if(st)o.unshift({p:st,k:a});if(en)o.push({p:en,k:b});return o}
+function rseSet(i,v){const r=Object.assign({},INFO.rse||{}),c=rse(rDay).slice();c[i]=v;r[rDay]=c;INFO.rse=r;store.set('info',INFO);routeShow(rDay,1)}
+function dayHrefs(pts){
+ const out=[];
  for(let i=0;i<pts.length-1;i+=4){
   const seg=pts.slice(i,i+5);if(seg.length<2)break;
   const mid=seg.slice(1,-1);
@@ -1051,6 +1070,7 @@ function dayHrefs(L){
  }
  return out;
 }
+let rEdit=false;
 let rDay='',rOpen=false;
 function routeShow(dk,keep){
  rDay=dk||'';
@@ -1058,7 +1078,8 @@ function routeShow(dk,keep){
  const L=rDay?routePts(rDay):[];
  if(rDay&&wOn)wishSet(false,1);
  routePanel();
- OMap.route(rDay?L.map(p=>PLACES.indexOf(p)):null,RCOL[rDay],keep,routeTop());
+ const D=rDay?dayPts(rDay):[],isE=o=>o&&typeof o.k==='string';
+ OMap.route(rDay?L.map(p=>PLACES.indexOf(p)):null,RCOL[rDay],keep,routeTop(),rDay?{s:isE(D[0])?D[0].p:null,e:isE(D[D.length-1])?D[D.length-1].p:null}:null);
  if(rDay&&!keep&&!L.length)gtoast('이 날은 지도 위치가 있는 장소가 아직 없어요');
 }
 const routeTop=()=>{const e=$('#rpan');return e&&!e.hidden?e.getBoundingClientRect().bottom-$('#map').getBoundingClientRect().top+20:80};
@@ -1071,12 +1092,20 @@ function routePanel(){
  if(!rDay){e.innerHTML=`<div class="rhd"><b>🧭 어느 날 동선을 볼까요?</b><button type="button" class="rx" onclick="rOpen=false;routeShow('')" aria-label="동선 창 닫기">✕</button></div>${days}`;return}
  const head=`<div class="rhd"><b><i class="rdot" style="background:${col}"></i>${RDAY.find(d=>d[0]===rDay)[1]} 동선 · ${L.length}곳</b><span class="rbt"><button type="button" onclick="rOpen=!rOpen;routePanel()" aria-expanded="${rOpen}">${rOpen?'접기':'길찾기'}</button><button type="button" class="rx" onclick="rOpen=false;routeShow('')" aria-label="동선 끄기">✕</button></span></div>`;
  if(!rOpen){e.innerHTML=head;return}
- if(!L.length||!h){e.innerHTML=head+days+`<p class="rnone">이 날 지도에 넣은 장소가 없어요. 오늘 탭에서 장소에 날짜를 정하면 여기 선으로 이어져요.</p>`;return}
- const pts=[h,...L,h],n=i=>i===0||i===pts.length-1?'<i class="rn0">🏨</i>':`<i class="rn" style="background:${col}">${i}</i>`;
- const legs=pts.slice(0,-1).map((a,i)=>{const b=pts[i+1],km=hv(a,b);
-  return `<li><span class="rleg">${n(i)}<span class="rar">→</span>${n(i+1)}<span class="rnm">${esc(i+1===pts.length-1?'숙소로':b.s||b.n)}<small>약 ${km<1?Math.round(km*1000)+'m':km.toFixed(1)+'km'} · ${km<1.5?'걷기':'전철·버스'}</small></span></span><a class="btn" target="_blank" rel="noopener" href="${legHref(a,b)}">길찾기 ↗</a></li>`}).join('');
- const hs=dayHrefs(L);
- e.innerHTML=head+days+`<ol class="rlegs">${legs}</ol><div class="rall"><span>하루 동선 한 번에 보기</span>${hs.map((u,i)=>{const a=i*4,b=Math.min(a+4,pts.length-1),ord=pts.slice(a,b+1).map((p,k)=>{const j=a+k;return `<span class="ro">${n(j)}${esc(j===0?'숙소':j===pts.length-1?'숙소':p.s||p.n)}</span>`}).join('<span class="rar">→</span>');return `<div class="rpart"><a class="btn ln" target="_blank" rel="noopener" href="${u}">${hs.length>1?(i+1)+'부 ':'구글 지도 '}↗</a><span class="rord">${ord}</span></div>`}).join('')}</div><p class="rtip">구글 지도에서는 <b>맨 위 칸이 출발, 맨 아래 칸이 도착</b>이에요. 칸에 이름 대신 검색창만 남으면 그 칸을 눌러 맞는 곳을 골라 주세요. 실제로 이동할 때는 칸마다 <b>길찾기</b>를 눌러요${hs.length>1?' (휴대폰에서는 한 번에 3곳까지만 들를 수 있어 나눴어요)':''}.</p>`;
+ const D=dayPts(rDay),[ks,ke]=rse(rDay),EN={home:'🏨 숙소',air:'✈️ 공항'};
+ const ic=o=>typeof o.k==='number'?`<i class="rn" style="background:${col}">${o.k}</i>`:`<i class="rn0">${o.k==='air'?'✈️':'🏨'}</i>`;
+ const nm=o=>o.k==='home'?'숙소':o.k==='air'?'간사이공항':(o.p.s||o.p.n);
+ const ch=(i,v)=>`<div class="rse" role="group" aria-label="${i?'도착':'출발'} 고르기"><span>${i?'도착':'출발'}</span>${[['home','🏨 숙소'],['air','✈️ 공항'],['none','없음']].map(([k,t])=>`<button type="button" class="${v===k?'on':''}" aria-pressed="${v===k}" onclick="rseSet(${i},'${k}')">${t}</button>`).join('')}</div>`;
+ const sum=`<div class="rsum"><span>출발 <b>${EN[ks]||'첫 장소'}</b> · 도착 <b>${EN[ke]||'마지막 장소'}</b></span><button type="button" class="btn${rEdit?' on':''}" onclick="rEdit=!rEdit;routePanel()" aria-expanded="${rEdit}">${rEdit?'다 했어요':'✏️ 순서 바꾸기'}</button></div>`;
+ if(rEdit){
+  const rows=L.map((p,i)=>{const t=esc(p.s||p.n);return `<li><span class="rleg"><i class="rn" style="background:${col}">${i+1}</i><span class="rnm">${t}<small>${({am:'☀️ 아침',noon:'🌤️ 낮',pm:'🌆 저녁',arr:'도착'})[p.slot]||''}</small></span></span><span class="rmv"><button type="button" onclick="moveOrd('${p.id}',-1)" ${i?'':'disabled'} aria-label="${t} 앞으로">▲</button><button type="button" onclick="moveOrd('${p.id}',1)" ${i<L.length-1?'':'disabled'} aria-label="${t} 뒤로">▼</button></span></li>`}).join('');
+  e.innerHTML=head+days+sum+ch(0,ks)+(L.length?`<ol class="rlegs">${rows}</ol>`:'<p class="rnone">이 날 지도에 넣은 장소가 없어요. 오늘 탭에서 장소에 날짜를 정해 주세요.</p>')+ch(1,ke)+'<p class="rtip">아침·낮·저녁이 바뀌는 자리에서는 한 번 누르면 시간대만 옮겨지고, 한 번 더 누르면 순서가 바뀌어요. 바꾼 순서는 오늘 탭에도 똑같이 바뀌고, 같이 쓰는 폰에도 저장돼요.</p>';
+  return}
+ if(D.length<2){e.innerHTML=head+days+sum+`<p class="rnone">${L.length?'출발이나 도착을 정하면 길이 이어져요.':'이 날 지도에 넣은 장소가 없어요. 오늘 탭에서 장소에 날짜를 정하면 여기 선으로 이어져요.'}</p>`;return}
+ const legs=D.slice(0,-1).map((a,i)=>{const b=D[i+1],km=hv(a.p,b.p);
+  return `<li><span class="rleg">${ic(a)}<span class="rar">→</span>${ic(b)}<span class="rnm">${esc(b.k==='home'?'숙소로':b.k==='air'?'공항으로':nm(b))}<small>약 ${km<1?Math.round(km*1000)+'m':km.toFixed(1)+'km'} · ${km<1.5?'걷기':'전철·버스'}</small></span></span><a class="btn" target="_blank" rel="noopener" href="${legHref(a.p,b.p)}">길찾기 ↗</a></li>`}).join('');
+ const hs=dayHrefs(D.map(o=>o.p));
+ e.innerHTML=head+days+sum+`<ol class="rlegs">${legs}</ol><div class="rall"><span>하루 동선 한 번에 보기</span>${hs.map((u,i)=>{const a=i*4,b=Math.min(a+4,D.length-1),ord=D.slice(a,b+1).map(o=>`<span class="ro">${ic(o)}${esc(nm(o))}</span>`).join('<span class="rar">→</span>');return `<div class="rpart"><a class="btn ln" target="_blank" rel="noopener" href="${u}">${hs.length>1?(i+1)+'부 ':'구글 지도 '}↗</a><span class="rord">${ord}</span></div>`}).join('')}</div><p class="rtip">구글 지도에서는 <b>맨 위 칸이 출발, 맨 아래 칸이 도착</b>이에요. 칸에 이름 대신 검색창만 남으면 그 칸을 눌러 맞는 곳을 골라 주세요. 실제로 이동할 때는 칸마다 <b>길찾기</b>를 눌러요${hs.length>1?' (휴대폰에서는 한 번에 3곳까지만 들를 수 있어 나눴어요)':''}.</p>`;
 }
 function routeGo(dk){rOpen=false;go(1);setTimeout(()=>{if(lOn)listSet(false);routeShow(dk)},60)}
 /* 직접 만든 할 일: INFO.todos=[[아이디,글,날짜칸(pre/d0/d1/d2)],…] (정보와 함께 같이 쓰기로 동기화) */
