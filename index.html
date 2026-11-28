@@ -364,6 +364,13 @@ textarea{resize:vertical;line-height:1.5}
 #ov{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 28px}
 #ov.on{display:block}
 #ov .inner{max-width:560px;margin:0 auto}
+.mkh{font-size:15.5px;line-height:1.6;color:var(--tx);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.mkh b{color:var(--warn)}
+.mkw{display:flex;justify-content:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px}
+#mkc{display:block;max-width:100%;max-height:58vh;touch-action:none;cursor:crosshair;border-radius:6px}
+.mkb{display:flex;gap:8px;margin-top:10px}.mkb .btn{flex:1;padding:10px 6px;font-size:14.5px;white-space:nowrap}
+.mkb .btn:disabled{opacity:.4}
+.mkgo{width:100%;margin-top:10px;font-size:16.5px}
 .rcs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:15px;color:var(--sub)}
 .rcl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
 .rcl em{font-style:normal;font-size:13px;font-weight:800;color:var(--ok);display:block}
@@ -2016,12 +2023,50 @@ let exc='food';
 function exkHTML(){$('#exk').innerHTML=EXK.map(k=>`<button class="${exc===k[0]?'on':''}" aria-pressed="${exc===k[0]}" onclick="exc='${k[0]}';exkHTML()">${k[1]} ${k[2]}</button>`).join('')}
 /* 영수증 찍기: 사진을 작게 줄여 중계소(Apps Script)에 보내고, 받은 값을 칸에 채운다(저장은 사용자가 '기록'을 눌러서) */
 function scanPick(){const c=syncCfg();if(!c.trip&&(!c.url||!c.code)){gtoast('먼저 로그인(같이 쓰기)을 켜 주세요');return}if(!navigator.onLine){gtoast('인터넷이 있어야 읽을 수 있어요. 직접 입력해 주세요');return}$('#scani').click()}
-function shrinkImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=2000,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',0.8).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 async function scanGo(inp){
  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ maskOpen(f);
+}
+/* 영수증 가리기: 보내기 전에 카드번호·이름 등을 검게 칠한다(톡=네모, 끌기=사각형). 칠한 그림만 보내고 원본은 어디에도 안 남김 */
+let MK=null;
+function maskOpen(file){
+ const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{
+  const k=Math.min(1,2000/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
+  MK={base:cv,r:[],d:null};
+  openOv(`<div class="ph2"><b>🖍 가릴 곳 칠하기</b><button class="x" onclick="maskClose()" aria-label="닫기">✕</button></div>
+<p class="mkh">카드번호·이름처럼 숨길 곳을 <b>톡 누르거나 손가락으로 끌어서</b> 검게 칠해 주세요.<br><b>합계 금액은 가리지 마세요.</b> 칠한 사진만 AI에게 가요.</p>
+<div class="mkw"><canvas id="mkc" width="${W}" height="${H}"></canvas></div>
+<div class="mkb"><button class="btn ln" id="mku" onclick="maskUndo()">↩ 하나 취소</button><button class="btn ln" id="mkx" onclick="maskClear()">다 지우기</button></div>
+<button class="btn mkgo" onclick="maskGo()">이대로 읽기 →</button>`);
+  const c=$('#mkc');
+  const pt=e=>{const b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height,s:W/b.width}};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const p=pt(e);MK.d={x0:p.x,y0:p.y,x1:p.x,y1:p.y,s:p.s}};
+  c.onpointermove=e=>{if(!MK||!MK.d)return;const p=pt(e);MK.d.x1=p.x;MK.d.y1=p.y;maskDraw()};
+  const up=()=>{if(!MK||!MK.d)return;const d=MK.d;MK.d=null;
+   if(Math.hypot(d.x1-d.x0,d.y1-d.y0)<10*d.s){const w=W*.42,h=Math.max(W*.07,24*d.s);MK.r.push([d.x0-w/2,d.y0-h/2,w,h])}
+   else MK.r.push([Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0)]);
+   maskDraw()};
+  c.onpointerup=up;c.onpointercancel=up;
+  maskDraw();
+ };
+ im.onerror=()=>{URL.revokeObjectURL(u);gtoast('사진을 열 수 없어요')};
+ im.src=u;
+}
+function maskPaint(ctx){ctx.drawImage(MK.base,0,0);ctx.fillStyle='#000';MK.r.forEach(r=>ctx.fillRect(r[0],r[1],r[2],r[3]))}
+function maskDraw(){const c=$('#mkc');if(!c||!MK)return;const x=c.getContext('2d');maskPaint(x);
+ if(MK.d){const d=MK.d;x.fillStyle='rgba(0,0,0,.55)';x.fillRect(Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0))}
+ $('#mku').disabled=$('#mkx').disabled=!MK.r.length}
+function maskUndo(){if(MK){MK.r.pop();maskDraw()}}
+function maskClear(){if(MK){MK.r=[];maskDraw()}}
+function maskClose(){MK=null;closeOv()}
+function maskGo(){if(!MK)return;const cv=document.createElement('canvas');cv.width=MK.base.width;cv.height=MK.base.height;maskPaint(cv.getContext('2d'));
+ const img=cv.toDataURL('image/jpeg',0.8).split(',')[1];MK=null;closeOv();scanSend(img)}
+async function scanSend(img){
  const b=$('#scanb'),t0=b.textContent;b.disabled=true;b.textContent='⏳ 영수증을 읽는 중… (몇 초)';
  try{
-  const img=await shrinkImg(f),c=syncCfg();
+  const c=syncCfg();
   let j=null;
   if(c.trip){try{const r=await fetch('/api/receipt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({trip:c.trip,img})});if(r.ok||r.status===400)j=await r.json()}catch(e){}}   /* 새 주소(Vercel)에서만 있음 → 없으면 아래 예비 길로 */
   if(!j&&c.url&&c.code){const r=await fetch(c.url,{method:'POST',body:JSON.stringify({k:c.code,act:'receipt',img}),redirect:'follow'});j=await r.json()}
