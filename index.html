@@ -800,7 +800,15 @@ function Drawer(sheet,handle,o){
 const hv=(a,b)=>{const t=x=>x*Math.PI/180,R=6371,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 /* 숙소에서 1.5km 안이면 걷기, 아니면 대중교통으로 길찾기 */
 const GHL='&hl=ko';
-const gmap=p=>{const h=PLACES.find(x=>x.home);const km=(h&&p.lat!=null)?hv(h,p):9;const q=p.lat!=null?p.lat+','+p.lng:encodeURIComponent(p.n);return 'https://www.google.com/maps/dir/?api=1&destination='+q+'&travelmode='+(km<1.5?'walking':'transit')+GHL};
+/* 구글 지도에 보낼 장소: 좌표를 보내면 칸에 주소(일본어)가 떠서, 찾기 좋은 이름(g)을 보낸다.
+   g가 없으면 이름에서 괄호를 빼고 '오사카'를 붙임. 이름이 없을 때만 좌표 */
+/* 구글에서 확실히 찾아지는 이름 (저장된 장소 데이터에 덮이지 않게 따로 둠) */
+const GQN={hotel:'소테츠 프레사 인 오사카 기타하마',morita:'모리타 만년필 오사카',moto:'모토커피 오사카 기타하마',fresco:'프레스코 기타하마점',life:'라이프 사카이스지혼마치점',dot:'도톤보리 오사카',itoya:'Itoya Hankyu Umeda',harbs:'하브스 난바파크스',nankai:'난카이 난바역'};
+const gq=p=>{const g=p.g||GQN[p.id];let t=g||String(p.n||'').replace(/\s*[\(（][^)）]*[\)）]/g,'').replace(/\s*·\s*/g,' ').trim();
+ if(!t)return p.lat+','+p.lng;
+ if(!g&&!/오사카|osaka|大阪/i.test(t))t+=' 오사카';
+ return encodeURIComponent(t)};
+const gmap=p=>{const h=PLACES.find(x=>x.home);const km=(h&&p.lat!=null)?hv(h,p):9;const q=gq(p);return 'https://www.google.com/maps/dir/?api=1&destination='+q+'&travelmode='+(km<1.5?'walking':'transit')+GHL};
 
 </script>
 <script>
@@ -1031,7 +1039,7 @@ function moveOrd(id,dir){
 }
 /* 구글 지도 길찾기 주소: 1.5km 안이면 걷기, 아니면 대중교통 */
 /* 구글 지도 글자를 한국어로 (주소 칸은 구글이 일본어로 보여 줄 수 있어 앱에 순서를 따로 적어 줌) */
-const ll=p=>p.lat+','+p.lng;
+const ll=gq;
 const legHref=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+ll(a)+'&destination='+ll(b)+'&travelmode='+(hv(a,b)<1.5?'walking':'transit')+GHL;
 /* 하루 전체: 휴대폰 웹에서는 들르는 곳이 3곳까지라 5곳씩 끊어 1부·2부로 (끝 장소가 다음 부의 출발) — 구글 공식 문서 확인 2026-11-28 */
 function dayHrefs(L){
@@ -1039,7 +1047,7 @@ function dayHrefs(L){
  for(let i=0;i<pts.length-1;i+=4){
   const seg=pts.slice(i,i+5);if(seg.length<2)break;
   const mid=seg.slice(1,-1);
-  out.push('https://www.google.com/maps/dir/?api=1&origin='+ll(seg[0])+'&destination='+ll(seg[seg.length-1])+(mid.length?'&waypoints='+mid.map(p=>p.lat+'%2C'+p.lng).join('%7C'):'')+GHL);
+  out.push('https://www.google.com/maps/dir/?api=1&origin='+ll(seg[0])+'&destination='+ll(seg[seg.length-1])+(mid.length?'&waypoints='+mid.map(gq).join('%7C'):'')+GHL);
  }
  return out;
 }
@@ -1068,7 +1076,7 @@ function routePanel(){
  const legs=pts.slice(0,-1).map((a,i)=>{const b=pts[i+1],km=hv(a,b);
   return `<li><span class="rleg">${n(i)}<span class="rar">→</span>${n(i+1)}<span class="rnm">${esc(i+1===pts.length-1?'숙소로':b.s||b.n)}<small>약 ${km<1?Math.round(km*1000)+'m':km.toFixed(1)+'km'} · ${km<1.5?'걷기':'전철·버스'}</small></span></span><a class="btn" target="_blank" rel="noopener" href="${legHref(a,b)}">길찾기 ↗</a></li>`}).join('');
  const hs=dayHrefs(L);
- e.innerHTML=head+days+`<ol class="rlegs">${legs}</ol><div class="rall"><span>하루 동선 한 번에 보기</span>${hs.map((u,i)=>{const a=i*4,b=Math.min(a+4,pts.length-1),ord=pts.slice(a,b+1).map((p,k)=>{const j=a+k;return `<span class="ro">${n(j)}${esc(j===0?'숙소':j===pts.length-1?'숙소':p.s||p.n)}</span>`}).join('<span class="rar">→</span>');return `<div class="rpart"><a class="btn ln" target="_blank" rel="noopener" href="${u}">${hs.length>1?(i+1)+'부 ':'구글 지도 '}↗</a><span class="rord">${ord}</span></div>`}).join('')}</div><p class="rtip">구글 지도에서는 <b>맨 위 칸이 출발, 맨 아래 칸이 도착</b>이고 들르는 곳은 그 사이(⋮)에 접혀 있어요. 주소가 일본어로 나와도 순서는 위에 적힌 그대로예요. 실제로 이동할 때는 칸마다 <b>길찾기</b>를 눌러요${hs.length>1?' (휴대폰에서는 한 번에 3곳까지만 들를 수 있어 나눴어요)':''}.</p>`;
+ e.innerHTML=head+days+`<ol class="rlegs">${legs}</ol><div class="rall"><span>하루 동선 한 번에 보기</span>${hs.map((u,i)=>{const a=i*4,b=Math.min(a+4,pts.length-1),ord=pts.slice(a,b+1).map((p,k)=>{const j=a+k;return `<span class="ro">${n(j)}${esc(j===0?'숙소':j===pts.length-1?'숙소':p.s||p.n)}</span>`}).join('<span class="rar">→</span>');return `<div class="rpart"><a class="btn ln" target="_blank" rel="noopener" href="${u}">${hs.length>1?(i+1)+'부 ':'구글 지도 '}↗</a><span class="rord">${ord}</span></div>`}).join('')}</div><p class="rtip">구글 지도에서는 <b>맨 위 칸이 출발, 맨 아래 칸이 도착</b>이에요. 칸에 이름 대신 검색창만 남으면 그 칸을 눌러 맞는 곳을 골라 주세요. 실제로 이동할 때는 칸마다 <b>길찾기</b>를 눌러요${hs.length>1?' (휴대폰에서는 한 번에 3곳까지만 들를 수 있어 나눴어요)':''}.</p>`;
 }
 function routeGo(dk){rOpen=false;go(1);setTimeout(()=>{if(lOn)listSet(false);routeShow(dk)},60)}
 /* 직접 만든 할 일: INFO.todos=[[아이디,글,날짜칸(pre/d0/d1/d2)],…] (정보와 함께 같이 쓰기로 동기화) */
