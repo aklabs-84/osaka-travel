@@ -414,6 +414,8 @@ textarea{resize:vertical;line-height:1.5}
 .ig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}.ig.q4{grid-template-columns:repeat(4,minmax(0,1fr))}.ihd{font-size:13.5px;font-weight:800;color:var(--sub);margin:0 2px 8px}
 .it{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:92px;padding:10px 4px;background:var(--card);border:2px solid var(--line);border-radius:14px;font:inherit;font-size:14.5px;font-weight:800;color:var(--tx);text-align:center;line-height:1.3;overflow-wrap:anywhere;cursor:pointer;transition:border-color .15s,transform .1s}.ig.q4 .it{font-size:13px}.it .ic{font-size:28px;line-height:1}.it:hover{border-color:var(--sea)}.it:active{transform:scale(.97)}
 .it.qk{background:var(--sea);border-color:var(--sea);color:#fff}:root[data-theme=dark] .it.qk{color:#06222a}#p0 .fold{display:none}#thub .ig{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.ig.big .it{min-height:150px;justify-content:flex-start;padding:16px 8px 12px;gap:6px}.ig.big .it .ic{font-size:38px}.ig.big .it em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.4;text-align:left;margin-top:4px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;width:100%}#thub .it:last-child{grid-column:1/-1;min-height:110px}#thub .dt{background:var(--sun)}.plr.done b{text-decoration:none;color:var(--tx)}.plr.done .box{background:var(--warn);border-color:var(--warn)}.it small{font-size:12.5px;font-weight:700;color:var(--sub)}.it.qk small{color:#fff}.it .dt{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.apc{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:-4px 0 16px}.apc ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.apc li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px}.apc li span{min-width:0}.apc li strong{font-size:18px;white-space:nowrap;color:var(--sea2)}.apc li:nth-child(2) strong{font-size:22px}
+.atb{border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}.atb h4{margin:0 0 4px;font-size:16px}.atb h4 small{font-size:12px;font-weight:700;color:var(--sub);margin-left:4px}.atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:0 0 12px}.atw{display:flex;flex-direction:column;gap:6px}.atw .btn{padding:6px;min-height:38px;font-size:13px}.att{position:relative;height:110px;padding:0;border:2px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer}.att img{width:100%;height:100%;object-fit:cover;display:block}.att.blur img{filter:blur(14px);transform:scale(1.15)}.att.blur.on img{filter:none;transform:none}.att em{position:absolute;inset:auto 0 0;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:5px 0;text-align:center}.att.on em{display:none}.atp{display:flex;align-items:center;justify-content:center;height:100%;font-weight:900;font-size:18px;color:#c0392b}
 .qrw{display:flex;gap:12px;padding:12px 0;border-top:1px dashed var(--line)}.qrw:first-of-type{border-top:0}.qrw img{width:96px;height:96px;flex:none;object-fit:contain;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px}.qrw>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.qrw b{font-size:16px;overflow-wrap:anywhere}.qrw .btn{padding:9px 10px;min-height:44px;font-size:14.5px}.qrb{display:flex;gap:6px;flex-wrap:wrap}.qrb .btn{flex:1;padding:7px 8px;min-height:40px;font-size:13.5px}
 .krt{fill:#222;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.krt.kb{font-weight:900}.krw{font-size:13px;fill:#666;font-weight:700}.kvw svg{display:block;width:100%;height:auto}
 .mvw{overflow:auto;border-radius:12px;background:#fff;border:2px solid var(--line);height:62vh;-webkit-overflow-scrolling:touch}.mvw img{display:block;max-width:none}
@@ -915,7 +917,7 @@ const savePlaces=()=>store.set('places',PLACES);
  if(ch)savePlaces();
  store.set('locv',1);
 })();
-const INFO_DEF={hotelKo:'소테츠 프레사 인 기타하마',hotelEn:'Sotetsu Fresa Inn Kitahama',hotelJa:'相鉄フレッサイン 北浜',addrJa:'〒541-0043 大阪府大阪市中央区高麗橋2-4-10',addr:'2-4-10 Koraibashi, Chuo Ward, Osaka City, Osaka Prefecture, 541-0043, Japan',phone:'+81 6-7711-2203',inDate:'2026-11-30',outDate:'2026-12-02',fOutNo:'',fOutTerm:'',fOutTime:'',fBackNo:'',fBackTerm:'',fBackTime:'',pEn:'',pExp:'',emerg:'',rate:8.6};
+const INFO_DEF={hotelKo:'소테츠 프레사 인 기타하마',hotelEn:'Sotetsu Fresa Inn Kitahama',hotelJa:'相鉄フレッサイン 北浜',addrJa:'〒541-0043 大阪府大阪市中央区高麗橋2-4-10',addr:'2-4-10 Koraibashi, Chuo Ward, Osaka City, Osaka Prefecture, 541-0043, Japan',phone:'+81 6-7711-2203',inDate:'2026-11-30',outDate:'2026-12-02',fOutNo:'',fOutTerm:'',fOutTime:'',fBackNo:'',fBackTerm:'',fBackTime:'',fOutDate:'',fOutFrom:'',fOutBoard:'',fOutGate:'',fBackDate:'',fBackBoard:'',fBackGate:'',fBackTo:'',pEn:'',pExp:'',emerg:'',rate:8.6};
 const INFO=Object.assign({},INFO_DEF,store.get('info',{}));
 /* 후보 목록: 처음엔 붙박이(WISH0), 새로고침으로 바꾸면 INFO.wish.list (같이 쓰기로 동행자에게도 감) */
 const WISH_URL0='https://maps.app.goo.gl/sujSk9VRQptFruF89';
@@ -2044,6 +2046,7 @@ $('#rt').onchange=()=>{const n=+$('#rt').value;if(n>0&&n<2000)setInfo('rate',n);
 
 /* ---------- 내 정보 ---------- */
 const TERM=[['','아직 몰라요'],['1','1터미널'],['2','2터미널']];
+const KRAP=[['','아직 몰라요'],['ICN1','인천공항 1터미널'],['ICN2','인천공항 2터미널'],['GMP','김포공항'],['PUS','김해공항']],krName=v=>(KRAP.find(o=>o[0]===v&&v)||['',''])[1];
 const IF=[
  ['sec','🏨 숙소'],
  ['hotelKo','한글 이름','text'],
@@ -2056,12 +2059,20 @@ const IF=[
  ['outDate','체크아웃 날짜','date'],
  ['sec','✈️ 가는 비행기'],
  ['fOutNo','편명','text','예: KE723'],
+ ['fOutDate','날짜','date'],
+ ['fOutFrom','한국에서 타는 공항','kr'],
+ ['fOutBoard','탑승 시작 시간','time','','','탑승권에 적힌 "Boarding" 시간이에요. 이때까지 탑승구 앞에 가 있어요.'],
+ ['fOutGate','탑승구·좌석 (몰라도 돼요)','text','예: 탑승구 23 · 좌석 32A'],
  ['fOutTerm','간사이공항 도착 터미널','sel'],
  ['fOutTime','도착 시간','time'],
  ['sec','🛫 오는 비행기'],
  ['fBackNo','편명','text','예: KE724'],
+ ['fBackDate','날짜','date'],
  ['fBackTerm','간사이공항 출발 터미널','sel'],
+ ['fBackBoard','탑승 시작 시간','time','','','탑승권에 적힌 "Boarding" 시간이에요.'],
  ['fBackTime','출발 시간','time'],
+ ['fBackGate','탑승구·좌석 (몰라도 돼요)','text','예: 탑승구 12 · 좌석 32A'],
+ ['fBackTo','한국 도착 공항','kr'],
  ['sec','🪪 여권 (번호는 받지 않아요)'],
  ['pEn','여권 영문 이름','text','항공권·호텔과 같아야 해요'],
  ['pExp','여권 만료일','date'],
@@ -2109,6 +2120,42 @@ function qrWallet(){const a=qrList(),kb=Math.round(a.reduce((n,q)=>n+q.img.lengt
  ${a.length?a.map((q,i)=>`<div class="qrw"><img src="${q.img}" alt="" onclick="qrShow('${q.id}')"><div><b>${q.i} ${esc(q.n)}</b><button class="btn" onclick="qrShow('${q.id}')">🔍 크게 보기</button><div class="qrb"><button class="btn ln" onclick="qrForm('${q.id}')">고치기</button>${i?`<button class="btn ln" onclick="qrFirst('${q.id}')">맨 앞으로</button>`:''}<button class="btn ln" onclick="qrDel('${q.id}')">지우기</button></div></div></div>`).join(''):'<p class="hint">아직 없어요. 아래 버튼으로 첫 QR을 넣어 보세요.</p>'}
  <div class="act" style="margin:12px 0"><button class="btn big" onclick="qrForm()">＋ QR 추가</button></div>
  <p class="hint">저장 공간 약 ${kb}KB 사용 · 백업 파일에는 들어가요. 백업 파일은 남에게 보내지 마세요.</p></div>`}
+/* ---------- 첨부: 예약 화면·e티켓·여권 사진 (이 폰 IndexedDB에만, 같이 쓰기·백업에 안 들어가요) ---------- */
+const ATT={hotel:['📄 예약 화면','호텔 예약 확인 화면을 캡처하거나 PDF로 넣어 두면 체크인할 때 바로 보여줄 수 있어요.'],
+ fout:['🎫 e티켓','항공권 e티켓(캡처나 PDF)을 넣어 두면 공항에서 바로 꺼낼 수 있어요.'],
+ fback:['🎫 e티켓','돌아오는 비행기 e티켓을 넣어 두세요.'],
+ pass:['🪪 여권 사진','여권 사진 면을 찍어 두면, 잃어버렸을 때 총영사관에서 다시 만들 때 도움이 돼요. 여권용 사진도 한 장 같이 넣어 두면 좋아요.']};
+let attUrls=[];
+async function attGet(sec){try{const a=await fGet('att_'+sec);return Array.isArray(a)?a:[]}catch(e){return []}}
+function attImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.9)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+async function attAdd(inp,sec){const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;
+ const a=await attGet(sec);let n=0;
+ for(const f of fs){if(a.length>=6){gtoast('한 칸에 6개까지 넣을 수 있어요');break}
+  let b,pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  if(pdf){if(f.size>15e6){gtoast('PDF가 너무 커요 (15MB까지)');continue}b=f}
+  else{try{b=await attImg(f)}catch(e){gtoast('사진을 읽지 못했어요');continue}}
+  a.push({id:'a'+Date.now().toString(36)+n,n:(f.name||'').slice(0,40),pdf,b});n++}
+ if(!n)return;
+ try{await fPut('att_'+sec,a)}catch(e){gtoast('저장 공간이 부족해요');return}
+ attDraw(sec);gtoast(n+'개를 이 폰에 저장했어요')}
+async function attShow(sec,id){const q=(await attGet(sec)).find(x=>x.id===id);if(!q)return;
+ const u=URL.createObjectURL(q.b);attUrls.push(u);
+ if(q.pdf){const w=window.open(u,'_blank');if(!w)location.href=u;return}
+ openOv(`<div class="ph2"><b>${ATT[sec][0]}</b><button class="x" onclick="closeOv()" aria-label="닫기">✕</button></div>
+ <div style="background:#fff;border-radius:12px;padding:6px;overflow:auto"><img src="${u}" alt="${esc(ATT[sec][0])}" style="width:100%;display:block"></div>
+ <p class="hint" style="margin-top:10px">두 손가락으로 벌리면 더 크게 볼 수 있어요.</p>`)}
+function attDel(sec,id){ask('이 첨부를 지울까요? 이 폰에서만 지워져요.',async()=>{const a=(await attGet(sec)).filter(x=>x.id!==id);try{await fPut('att_'+sec,a)}catch(e){}attDraw(sec);gtoast('지웠어요')},'지우기')}
+function attOpen(el){el.classList.add('on')}
+async function attDraw(sec){const el=$('#att-'+sec);if(!el)return;
+ attUrls.forEach(u=>URL.revokeObjectURL(u));attUrls=[];
+ const a=await attGet(sec),ps=sec==='pass';
+ el.innerHTML=a.length?`<div class="atl">${a.map((q,i)=>{let th;if(q.pdf)th=`<span class="atp">PDF</span>`;else{const u=URL.createObjectURL(q.b);attUrls.push(u);th=`<img src="${u}" alt="">`}
+  return `<div class="atw"><button class="att${ps?' blur':''}" onclick="${ps?`if(!this.classList.contains('on')){attOpen(this);return}`:''}attShow('${sec}','${q.id}')" aria-label="${ps?'눌러서 보기':'크게 보기'}">${th}${ps?'<em>눌러서 보기</em>':''}</button><button class="btn ln" onclick="attDel('${sec}','${q.id}')">지우기</button></div>`}).join('')}</div>`
+  :'<p class="hint" style="margin:0 0 8px">아직 없어요.</p>'}
+function attBlock(sec){const t=ATT[sec];if(!t)return '';setTimeout(()=>attDraw(sec),0);
+ return `<div class="atb"><h4>${t[0]} <small>이 폰에만 저장</small></h4><p class="hint" style="margin:0 0 10px">${t[1]}</p><div id="att-${sec}"></div>
+ <label class="btn ln big" style="cursor:pointer">＋ 사진·PDF 넣기<input type="file" accept="image/*,application/pdf,.pdf" multiple style="display:none" onchange="attAdd(this,'${sec}')"></label>
+ <p class="hint" style="margin-top:8px">같이 쓰는 사람·백업 파일에는 안 넘어가요. 각자 폰에서 넣어 주세요.</p></div>`}
 /* ---------- 장소 정리: 여러 곳 골라서 한 번에 지우기 ---------- */
 const plSel=new Set();
 const plList=()=>PLACES.filter(p=>!p.home);
@@ -2123,29 +2170,41 @@ function placesCard(){const a=plList();[...plSel].forEach(id=>{if(!a.some(p=>p.i
  ${a.length?`<div class="act" style="margin:0 0 6px"><button class="btn ln" onclick="plAll()">${plSel.size===a.length?'선택 모두 풀기':'전체 선택 ('+a.length+'곳)'}</button></div>`+a.map(p=>`<div class="mi plr ${plSel.has(p.id)?'done':''}" onclick="plTog('${p.id}')" style="cursor:pointer"><button class="box" aria-label="선택" aria-pressed="${plSel.has(p.id)}">✓</button><div style="flex:1;min-width:0"><b>${esc(p.i)} ${esc(p.n)}</b><span class="w">${p.day?'일정에 들어 있어요':'날짜 안 정함'}</span></div></div>`).join('')
  +`<div class="act" style="margin-top:12px"><button class="btn big" style="${plSel.size?'':'opacity:.45'}" ${plSel.size?'':'disabled'} onclick="plDel()">🗑 선택한 ${plSel.size}곳 지우기</button></div>`:'<p class="hint">지울 장소가 없어요.</p>'}</div>`}
 function backupCard(){
- return `<div class="card"><h3>💾 백업</h3><p class="hint" style="margin:-4px 0 12px">폰을 바꾸거나 브라우저 데이터를 지우면 내용이 사라져요. 가끔 파일로 저장해 두세요.</p>
+ return `<div class="card"><h3>💾 백업</h3><p class="hint" style="margin:-4px 0 12px">폰을 바꾸거나 브라우저 데이터를 지우면 내용이 사라져요. 가끔 파일로 저장해 두세요. 예약 화면·e티켓·여권 사진 첨부는 백업 파일에 안 들어가요.</p>
  <div class="act" style="margin-bottom:16px"><button class="btn ln big" onclick="exportAll()">백업 파일 저장</button><button class="btn ln big" onclick="xlsxSave()">📊 엑셀로 저장</button><button class="btn ln big" onclick="$('#imp').click()">백업 파일 불러오기</button><input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importAll(this.files[0])"></div></div>`;
 }
+/* 공항 갈 시간 계산기: 출발 시간에서 거꾸로 (공항 2시간 전 도착 · 난카이 약 45분+10분 · 숙소→난바 약 25분 · T2 셔틀 약 15분) */
+function apCalc(){const t=INFO.fBackTime;if(!/^\d{1,2}:\d{2}$/.test(t||''))return `<div class="apc"><b>🧮 공항 갈 시간 계산기</b><p class="hint" style="margin:4px 0 0">위에 출발 시간을 넣으면 난바역에서 몇 시 전철을 타야 하는지 알려 줘요.</p></div>`;
+ const [hh,mm]=t.split(':').map(Number),dep=hh*60+mm,t2=INFO.fBackTerm==='2';
+ const f=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+ const ap=dep-120,ar=ap-(t2?15:0),nb=ar-55,ht=nb-25;
+ return `<div class="apc"><b>🧮 공항 갈 시간 계산기</b>
+ <ol><li><span>🏨 숙소에서 나가기</span><strong>${f(ht)} 전</strong></li>
+ <li><span>🚆 난바역에서 난카이 전철 타기</span><strong>${f(nb)} 전</strong></li>
+ ${t2?`<li><span>🚌 공항역 도착 → 2터미널 셔틀</span><strong>${f(ar)} 전</strong></li>`:''}
+ <li><span>✈️ ${t2?'2터미널':INFO.fBackTerm==='1'?'1터미널':'공항'} 도착 (출발 2시간 전)</span><strong>${f(ap)} 전</strong></li></ol>
+ <p class="hint" style="margin:6px 0 0">난카이 전철 약 45분 + 표 사기·기다림 10분, 숙소→난바역 약 25분으로 잡았어요.${t2?' 2터미널은 셔틀 기다림까지 15분 더 잡았어요.':INFO.fBackTerm?'':' 터미널을 고르면 더 정확해져요.'} 맡긴 짐을 찾아야 하면 30분 더 일찍 나가요.</p></div>`}
 function igCard(gi){
- let h='',n=-1;
+ let h='',n=-1;const sec=ISEC[gi][0];
  IF.forEach(f=>{
   if(f[0]==='sec'){n++;if(n===gi)h+=`<div class="card"><h3>${f[1]}</h3>`;return}
   if(n!==gi)return;
   const [k,lb,ty,ph,cp,hn]=f,v=k==='rate'?Math.round(INFO.rate*100):INFO[k];
   let inp;
-  if(ty==='sel')inp=`<select id="i-${k}" onchange="setInfo('${k}',this.value)">${TERM.map(o=>`<option value="${o[0]}" ${v===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+  if(ty==='sel'||ty==='kr')inp=`<select id="i-${k}" onchange="setInfo('${k}',this.value)">${(ty==='kr'?KRAP:TERM).map(o=>`<option value="${o[0]}" ${v===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
   else if(ty==='area')inp=`<textarea id="i-${k}" rows="3" oninput="setInfo('${k}',this.value)" placeholder="${esc(ph||'')}">${esc(v)}</textarea>`;
   else inp=`<input id="i-${k}" type="${ty}" ${ty==='number'?'inputmode="numeric"':''} value="${esc(v)}" oninput="setInfo('${k}',this.value)" placeholder="${esc(ph||'')}">`;
   h+=`<div class="fl"><span>${lb}</span><div class="fr">${inp}${cp?`<button class="btn ln" onclick="copyInfo('${k}')">복사</button>`:''}</div>${ty==='sel'?`<p class="hint" id="h-${k}">${termHint(k,v)}</p>`:''}${hn?`<p class="hint">${hn}</p>`:''}</div>`;
+  if(k==='fBackTime')h+=`<div id="apc">${apCalc()}</div>`;
   if(k==='outDate')h+=`<button class="btn big" style="margin-bottom:12px" onclick="addrOv()">🚕 택시·직원에게 주소 크게 보여주기</button><button class="btn big ln" style="margin-bottom:16px" onclick="metroOv()">🚇 지하철·전철 노선도 보기</button>`;
  });
- return h+'</div>';
+ return h+attBlock(sec)+'</div>';
 }
 function hubHTML(){
  const a=qrList(),many=a.length>3;
  const qt=a.length?`<div class="ig q4">${a.slice(0,3).map(q=>`<button class="it qk" onclick="qrShow('${q.id}')"><span class="ic">${q.i}</span>${esc(q.n)}</button>`).join('')}<button class="it" onclick="infoGo('qr')"><span class="ic">🎫</span>${many?'더 보기 ('+a.length+')':'관리·추가'}</button></div>`
   :`<div class="ig"><button class="it qk" style="grid-column:1/-1;min-height:76px;flex-direction:row;gap:12px;font-size:16px" onclick="qrForm()"><span class="ic">🎫</span>QR 등록하기 (탑승권·입국·세관)</button></div>`;
- const dot=gi=>gi===5?false:igKeys(gi).some(k=>k!=='fOutTerm'&&k!=='fBackTerm'&&INFO[k]);
+ const dot=gi=>gi===5?false:igKeys(gi).some(k=>!/Term$/.test(k)&&INFO[k]);
  const tiles=ISEC.map((t,gi)=>`<button class="it" onclick="infoGo('${t[0]}')">${dot(gi)?'<i class="dt"></i>':''}<span class="ic">${t[1]}</span>${t[2]}</button>`).join('')
   +IMORE.map(t=>`<button class="it" onclick="infoGo('${t[0]}')">${t[0]==='sync'&&syncCfg().on?'<i class="dt"></i>':''}<span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
  return `<p class="ihd">QR 바로 꺼내기</p>${qt}<p class="ihd">내 정보</p><div class="ig">${tiles}</div>`}
@@ -2166,6 +2225,7 @@ function setInfo(k,v){
  if(k==='fOutTerm'){render()}
  if(k==='rate')money();
  if(k==='fOutTerm'||k==='fBackTerm'){const e=$('#h-'+k);if(e)e.textContent=termHint(k,v)}
+ if(k==='fBackTime'||k==='fBackTerm'){const e=$('#apc');if(e)e.innerHTML=apCalc()}
 }
 function copyInfo(k){
  const v=INFO[k]||'';
@@ -2261,6 +2321,8 @@ function reportDoc(){
  const GN={before:'출발 전',air:'비행기·공항',arrive:'도착한 날',back:'돌아오는 날'};
  const todo=TODOS.map(t=>[GN[t.grp]||t.grp,t.t,done.has(t.id)?'완료':'']).concat(myTodos().map(m=>[(DAYS.find(x=>x.k===m[2])||{b:'기타'}).b,m[1],done.has(m[0])?'완료':'']));
  const I=INFO,info=[['숙소 이름',I.hotelKo],['숙소 영문 이름',I.hotelEn],['숙소 주소',I.addr],['숙소 전화',I.phone],['체크인',I.inDate],['체크아웃',I.outDate],['가는 편명',I.fOutNo],['가는 편 도착 터미널',I.fOutTerm?I.fOutTerm+'터미널':''],['가는 편 도착 시간',I.fOutTime],['오는 편명',I.fBackNo],['오는 편 출발 터미널',I.fBackTerm?I.fBackTerm+'터미널':''],['오는 편 출발 시간',I.fBackTime]];
+ info.splice(6,0,['가는 날짜',I.fOutDate],['한국에서 타는 공항',krName(I.fOutFrom)],['가는 편 탑승 시작',I.fOutBoard],['가는 편 탑승구·좌석',I.fOutGate]);
+ info.push(['오는 날짜',I.fBackDate],['오는 편 탑승 시작',I.fBackBoard],['오는 편 탑승구·좌석',I.fBackGate],['한국 도착 공항',krName(I.fBackTo)]);
  return {plan,places,ex,cats:EXK.map(k=>k[2]),rate:Math.round(I.rate*100),todo,info,title:'오사카 여행 ('+I.inDate+' ~ '+I.outDate+')'};
 }
 /* ---------- 슈퍼베이스 동기화: 바뀐 항목만 올리고, 새 것만 받는다 ---------- */
