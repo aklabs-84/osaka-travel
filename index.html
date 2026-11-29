@@ -191,7 +191,9 @@ body.mapmode #ms{display:block}
 /* 지도만 보기: 지도와 '다시 보기' 버튼만 남김 */
 .mback{display:none;position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:8;background:var(--card);color:var(--tx);border-radius:14px;padding:0 14px;min-height:44px;font:inherit;font-weight:800;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
 .mback:hover{background:var(--line)}
-#ms.clean>*:not(#map):not(.mback){display:none!important}#ms.clean .mback{display:block}
+#ms.clean>*:not(#map):not(.mback):not(.railw){display:none!important}#ms.clean .mback{display:block}
+/* 지도만 보기에서 핀을 누르면 그 장소 카드 한 장만 */
+#ms.clean .railw:not(:has(.pcard.on)),#ms.clean .railtg,#ms.clean .pcard:not(.on),#ms.clean .pcard .t3,#ms.clean .pcard .chk{display:none!important}#ms.clean .railw.shut .rail{display:flex}
 .railw{position:absolute;left:0;right:0;bottom:12px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.railw>*{pointer-events:auto}.railw.shut .rail{display:none}
 .railtg{font:inherit;font-weight:800;font-size:14.5px;min-height:40px;padding:8px 16px;background:var(--card);color:var(--tx);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}.railtg:hover{border-color:var(--sea)}.railtg:active{transform:scale(.97)}
 .rail{width:100%;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 14px 6px;scrollbar-width:none}
@@ -258,6 +260,7 @@ body.mapmode #ms{display:block}
 #wmenu button{flex:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 #wmenu[hidden]{display:none}
 .pcard.wpc{border:3px dashed var(--sun)}.pcard.wpc.on{border-style:solid}
+.wef{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-weight:700;font-size:14px;color:var(--sub)}.wef input,.wef select,.wef textarea{font:inherit;font-weight:400;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}.wef textarea{resize:vertical}
 .pcard .wi{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ms.picking #wmenu{display:none}
 /* 목록 보기 (☰목록 버튼): 지도 대신 세로 목록 */
@@ -1434,7 +1437,7 @@ function srchInit(){
  $('#msq').addEventListener('input',srchList);
  $('#msl').addEventListener('click',e=>{const b=e.target.closest('.si');if(!b)return;srchOpen(false);pick(+b.dataset.i)});
 }
-function cleanSet(on){$('#ms').classList.toggle('clean',!!on);if(on)$('#bBack').focus();else $('#bClean').focus()}
+function cleanSet(on){if(on){wishClose();pick(-1)}$('#ms').classList.toggle('clean',!!on);if(on)$('#bBack').focus();else $('#bClean').focus()}
 function labSet(on,keep){OMap.setLabels(on);const b=$('#bLab');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(!keep)store.set('maplabels',on?1:0)}
 /* ---------- 가고 싶은 곳 후보 (⭐후보 버튼) ---------- */
 const WEMO={cafe:'☕',udon:'🥢',ramen:'🍜',food:'🍢',stat:'🖊',shop:'🛍',see:'✨',stay:'🏨'};
@@ -1459,7 +1462,7 @@ function wishList(){
 function wishRail(){
  const L=wishList();
  $('#rail').innerHTML=L.length?L.map(({w,j})=>{const p={lat:w[7],lng:w[8],n:w[0]},info=[w[4],w[5]].filter(Boolean).join(' · ');
-  return `<div class="pcard wpc" id="wc${j}" data-w="${j}"><div class="t1"><span class="ic ${PC[WKIND[w[2]]]||'pc-do'}">${WEMO[w[2]]||'⭐'}</span><div><b>${esc(w[0])}</b><span class="s">⭐ 후보 · ${esc([w[1],w[3]].filter(Boolean).join(' · '))}</span></div></div>${info?`<div class="wi">${esc(info)}</div>`:''}<div class="t2"><span class="eta">${distText(p)}</span><a class="btn" target="_blank" rel="noopener" href="${esc(gmap(p))}">구글 지도 ↗</a><button class="btn ln" aria-label="내 목록에 넣기" onclick="wishAdd(${j})">＋</button></div></div>`}).join(''):'<div class="pcard wpc"><b>이 종류 후보가 없어요</b></div>';
+  return `<div class="pcard wpc" id="wc${j}" data-w="${j}"><div class="t1"><span class="ic ${PC[WKIND[w[2]]]||'pc-do'}">${WEMO[w[2]]||'⭐'}</span><div><b>${esc(w[0])}</b><span class="s">⭐ 후보 · ${esc([w[1],w[3]].filter(Boolean).join(' · '))}</span></div></div>${info?`<div class="wi">${esc(info)}</div>`:''}<div class="t2"><span class="eta">${distText(p)}</span><a class="btn" target="_blank" rel="noopener" href="${esc(gmap(p))}">구글 지도 ↗</a><button class="btn ln" aria-label="내 목록에 넣기" onclick="wishAdd(${j})">＋</button><button class="btn ln" aria-label="후보 고치기" onclick="wishEdit(${j})">✎</button></div></div>`}).join(''):'<div class="pcard wpc"><b>이 종류 후보가 없어요</b></div>';
  wCur=-1;railTg();
 }
 function wishSet(on,keep){
@@ -1468,6 +1471,25 @@ function wishSet(on,keep){
  if(on&&OMap.sel>=0)OMap.select(-1);
  OMap.setWish(on,wFlt);vwHTML();railHTML();
  if(!on&&!keep)pick(0);
+}
+/* 후보 고치기: 이름·종류·소개 등. 고친 목록은 INFO.wish 에 저장 (같이 쓰기로 동행자에게도 감, 새로고침해도 같은 곳이면 남음) */
+function wishEdit(j){
+ const w=WISH[j];if(!w)return;
+ const f=(id,lb,v,ph,ml)=>`<label class="wef"><span>${lb}</span><input id="${id}" value="${esc(v||'')}" placeholder="${ph}" maxlength="${ml}"></label>`;
+ openOv(`<div class="ph2"><b>✎ 후보 고치기</b><button class="x" onclick="closeOv()" aria-label="닫기">✕</button></div>
+ <div class="phr">${f('we0','이름',w[0],'가게·장소 이름',40)}
+ <label class="wef"><span>종류</span><select id="we2">${[...WTYPE.filter(t=>t[0]!=='all'),['stay','🏨 숙소']].map(t=>`<option value="${t[0]}" ${t[0]===w[2]?'selected':''}>${t[1]}</option>`).join('')}<option value="" ${w[2]&&WEMO[w[2]]?'':'selected'}>⭐ 기타</option></select></label>
+ ${f('we1','한 줄 설명',w[1],'예: 수제 우동집',30)}${f('we3','동네',w[3],'예: 난바',20)}${f('we4','가격',w[4],'예: 1,000엔 안팎',20)}${f('we5','영업 시간',w[5],'예: 11~21시, 화 쉼',30)}
+ <label class="wef"><span>메모·소개</span><textarea id="we6" rows="3" maxlength="120" placeholder="기억할 것">${esc(w[6]||'')}</textarea></label></div>
+ <div class="act"><button class="btn big" onclick="wishEdSave(${j})">저장하기</button><button class="btn ln big" onclick="closeOv()">취소</button></div>`);
+}
+function wishEdSave(j){
+ const w=WISH[j];if(!w)return;const v=id=>($('#'+id).value||'').trim();
+ const n=v('we0');if(!n){gtoast('이름을 적어 주세요');return}
+ const nw=[n.slice(0,40),v('we1').slice(0,30),$('#we2').value,v('we3').slice(0,20),v('we4').slice(0,20),v('we5').slice(0,30),v('we6').slice(0,120),w[7],w[8]];
+ const o=INFO.wish||{},list=WISH.map((x,k)=>k===j?nw:x);
+ wishSave({url:o.url||WISH_URL0,list,at:o.at||0},'후보를 고쳤어요');
+ if(wOn&&wishList().some(x=>x.j===j))wishPick(j);
 }
 function wishClose(){if(wCur<0)return;wCur=-1;document.querySelectorAll('.wpc.on').forEach(e=>e.classList.remove('on'));OMap.wishSel(-1)}
 function wishPick(j,fromRail){
@@ -1580,7 +1602,7 @@ function listInit(){
 }
 function mapOpen(){
  if(!railBuilt){railBuilt=true;railHTML();bindRail();
-  OMap.init({el:'map',accent:'#0E9AA7',drawerH:()=>150,routeTop,onPick:i=>{wishClose();if(i>=0)pick(i)},onWish:j=>wishPick(j),toast:gtoast,simple:true,noLine:true,road:'#ffffff'});
+  OMap.init({el:'map',accent:'#0E9AA7',drawerH:()=>150,routeTop,onPick:i=>{wishClose();if(i>=0)pick(i);else if($('#ms').classList.contains('clean'))pick(-1)},onWish:j=>wishPick(j),toast:gtoast,simple:true,noLine:true,road:'#ffffff'});
   labSet(!!store.get('maplabels',0),1);
   $('#bLab').onclick=()=>labSet(!OMap.labels);
   $('#bLoc').onclick=OMap.locate;$('#bAll').onclick=()=>OMap.fit(true);$('#bIn').onclick=()=>OMap.zoom(1);$('#bOut').onclick=()=>OMap.zoom(-1);
