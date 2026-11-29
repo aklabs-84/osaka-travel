@@ -1083,7 +1083,9 @@ function ordRow(p){
 function guideCard(x){return `<div class="post"><div class="ph pc-do"><span>${x.e}</span><b>${x.do}</b></div><div class="bd"><div class="row"><button class="btn" onclick="toGuide('${x.g}')">순서 보기 →</button></div></div></div>`}
 function tlHTML(d){
  const slots=d.k==='d0'?[['🛬','도착','arr'],...BASE]:BASE;
- return slots.map(([em,lb,key])=>{
+ const st=(d.k==='d1'||d.k==='d2')?(endPt(rse(d.k)[0])||endPt('home')):null,e0=st&&st.home?'🏨':'✈️';
+ const sh=st?`<div class="slot"><div class="when"><i>${e0}</i></div><h3>출발</h3><div class="post"><div class="ph ${st.home?'pc-stay':'pc-move'}"><span>${e0}</span><b>${esc(st.n)}</b></div><div class="bd"><p>여기서 하루를 시작해요</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(mapsHref(st))}">구글 지도 ↗</a>${st.home?'<button class="btn ln" onclick="go(4)">숙소 정보</button>':''}</div></div></div></div>`:'';
+ return sh+slots.map(([em,lb,key])=>{
   const fx=((FIX[d.k]||{})[key]||[]).map(guideCard).join('');
   const ps=PLACES.filter(p=>p.day===d.k&&p.slot===key&&pShow(p)).sort((a,b)=>ordOf(a)-ordOf(b)).map(postcard).join('');
   const add=key==='arr'?'':`<button class="addslot" onclick="openPick('${d.k}','${key}')">＋ ${lb}에 갈 곳 추가</button>`;
