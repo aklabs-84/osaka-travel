@@ -910,8 +910,8 @@ const GUIDE=[
   steps:['면세 가능한 가게에서 여권을 보여 줘요 (한 가게에서 하루 합계 ¥5,000 이상)','계산할 때 세금을 포함해 먼저 내요','일본을 나갈 때 공항에서 세관 확인을 받으면 세금이 돌아와요','영수증과 여권을 끝까지 갖고 있어요'],
   tip:['우리 여행(11/30~12/2)은 새 방식이 적용되는 날짜예요','예전의 “봉투 봉인”과 소비품 ¥500,000 한도는 없어졌다고 안내돼요','공항에서 해야 하는 절차와 시간은 출발 전에 꼭 다시 확인해요 → 확인 필요']},
  {id:'back',grp:'back',i:'🛫',t:'돌아오는 날 순서',sum:'체크아웃부터 공항까지',f:'chk',
-  steps:['짐을 싸고 체크아웃해요 (전날 밤에 미리 정리!)','난바역에서 난카이선을 타고 간사이공항(1터미널)으로 가요','출발 항공편이 2터미널이면 1터미널에서 무료 셔틀버스로 2터미널로 이동해요 (시간 여유 있게!)','면세 환급 절차가 있으면 먼저 해요','남은 엔화는 공항에서 쓰거나 바꿔요'],
-  tip:['공항에는 비행기 시간 2시간 전을 목표로 하세요 (항공사 안내 확인)','ICOCA 보증금이 있으면 돌려받는 곳도 확인해요']}
+  steps:['짐을 싸고 체크아웃해요 (전날 밤에 미리 정리! 짐을 맡겼으면 찾을 시간도 생각해요)','<b>16:20쯤</b> 숙소를 나가 <b>난카이 난바역</b>으로 가요 (지하철·걷기 약 25분)','<b>16:45까지</b> 난카이 난바역 개찰구 도착 → 전광판에서 <b>17:00 라피트</b> 타는 곳을 확인해요','<b>17:00 라피트</b>를 타요 → 약 40분 뒤 <b>간사이공항역</b>에서 내려요 (17:40쯤)','출발 항공편이 2터미널이면 1터미널에서 무료 셔틀버스로 2터미널로 이동해요 (시간 여유 있게!)','면세 환급 절차가 있으면 먼저 해요','남은 엔화는 공항에서 쓰거나 바꿔요'],
+  tip:['라피트는 <b>전철표(약 970엔) + 특급권(보통석 700엔)</b>이 둘 다 필요해요. 특급권은 열차 안에서 사면 300엔 더 내요','특급권은 한 달 전부터 인터넷 \'난카이 특급 티켓리스\'(150엔 더 쌈)나 역의 특급권 자판기에서 살 수 있어요','17시 열차가 맞는지는 표를 살 때 한 번 더 확인해요','공항에는 비행기 시간 2시간 전을 목표로 하세요 (항공사 안내 확인)','ICOCA 보증금이 있으면 돌려받는 곳도 확인해요']}
 ];
 
 </script>
@@ -1019,7 +1019,7 @@ function distText(p){
 
 /* ---------- 오늘 탭 ---------- */
 const BASE=[['☀️','아침','am'],['🌤️','낮','noon'],['🌆','저녁','pm']];
-const FIX={d0:{arr:[{do:'공항에서 숙소까지',e:'🚆',g:'airport'}]},d2:{noon:[{do:'공항 가는 길 순서',e:'🛫',g:'back'}]}};
+const FIX={d0:{arr:[{do:'공항에서 숙소까지',e:'🚆',g:'airport'}]},d2:{pm:[{do:'17:00 라피트 타기 (난카이 난바)',e:'🚄',g:'back'}]}};
 const DAYS=[
  {k:'pre',b:'출발 전',s:'준비',grp:['before']},
  {k:'d0',b:'11/30',s:'첫날',grp:['air','arrive'],hero:'첫날 · 도착해서 숙소까지'},
@@ -1968,7 +1968,7 @@ const KN={SO:['신오사카',470,60,'r'],NN:['니시나카지마|미나미가타
  OG:['오기마치',720,200,'r'],KH:['기타하마',600,440,'l'],NH:['나가호리바시',580,610,'r'],NP:['닛폰바시',580,700,'br'],EB:['에비스초',580,790,'r'],TG2:['덴가차야',490,950,'l'],
  NNK:['난카이 난바',330,770,'l'],SI:['신이마미야',455,885,'l'],SKA:['사카이',490,1040,'r'],IZ:['이즈미사노',490,1140,'r'],RT:['린쿠타운',490,1230,'r'],KX:['간사이공항',490,1320,'r']};
 const KC={SO:[34.7329,135.4985],NN:[34.7266,135.4986],NK:[34.711,135.4968],UM:[34.7034,135.4976],YD:[34.6916,135.501],HM:[34.6828,135.4988],SS:[34.6749,135.4998],NB:[34.6666,135.4992],DK:[34.6562,135.4979],DB:[34.6487,135.504],TN:[34.6478,135.5144],TJ:[34.7102,135.5113],NZ:[34.7072,135.5056],HU:[34.7006,135.4998],MM:[34.6976,135.511],TM:[34.6897,135.5173],T4:[34.6819,135.5174],T6:[34.676,135.5176],T9:[34.6668,135.5164],ST:[34.6588,135.5142],AB:[34.6425,135.512],NU:[34.6995,135.4957],HG:[34.6915,135.4963],YT:[34.674,135.4968],HN:[34.6443,135.4966],TD:[34.6238,135.4904],KK:[34.6213,135.4794],SM:[34.6087,135.4731],YU:[34.6529,135.3905],CS:[34.6426,135.4122],OK:[34.6539,135.4344],AS:[34.6609,135.4488],BT:[34.6684,135.4621],KJ:[34.6753,135.4735],AW:[34.6815,135.4872],SH:[34.6822,135.5067],MR:[34.6818,135.5327],MD:[34.681,135.5452],FK:[34.6791,135.5575],TK:[34.6784,135.5719],ND:[34.6944,135.4749],TG:[34.6896,135.4762],NG:[34.6748,135.487],SK:[34.6683,135.4903],TS:[34.666,135.5291],OG:[34.7045,135.5108],KH:[34.6912,135.5066],NH:[34.6753,135.5063],NP:[34.6669,135.5063],EB:[34.6556,135.5057],TG2:[34.6377,135.4971],KS:[34.6344,135.4939],NNK:[34.6637,135.5018],SI:[34.6501,135.5002],SKA:[34.5819,135.4688],IZ:[34.4112,135.317],RT:[34.4108,135.2997],KX:[34.4358,135.2435]};
-const KWALK=[['UM','HU'],['UM','NU'],['NB','NNK']];
+const KWALK=[['UM','HU'],['UM','NU'],['NB','NNK'],['NP','NNK',12]]; // 셋째 값: 걷는 부담(기본 10). 닛폰바시↔난카이 난바는 좀 더 걸어서 12
 const KL=[['M','미도스지선','#E5171F',['SO','NN','NK','UM','YD','HM','SS','NB','DK','DB','TN']],
  ['T','다니마치선','#522886',['TJ','NZ','HU','MM','TM','T4','T6','T9','ST','TN','AB']],
  ['Y','요쓰바시선','#0079C2',['NU','HG','HM','YT','NB','DK','HN','KS','TD','KK','SM']],
@@ -2041,12 +2041,12 @@ function plNode(p){
  if(!id){if(p.lat==null)return null;let bd=99;Object.keys(KC).forEach(k=>{if(/^(NNK|SI|SKA|IZ|RT)$/.test(k))return;const d=hv(p,{lat:KC[k][0],lng:KC[k][1]});if(d<bd){bd=d;id=k}});km=bd}
  return id?[id,km]:null}
 function rtFind(a,b){
- const adj={};const add=(x,y,l)=>{(adj[x]=adj[x]||[]).push([y,l])};
+ const adj={};const add=(x,y,l,w)=>{(adj[x]=adj[x]||[]).push([y,l,w||10])};
  KL.forEach(l=>{const r=l[3];for(let i=0;i<r.length-1;i++){add(r[i],r[i+1],l[0]);add(r[i+1],r[i],l[0])}});
- KWALK.forEach(w=>{add(w[0],w[1],'W');add(w[1],w[0],'W')});
+ KWALK.forEach(w=>{add(w[0],w[1],'W',w[2]);add(w[1],w[0],'W',w[2])});
  const dist={},prev={},key=(n,l)=>n+'|'+l;let q=[[0,a,'']];dist[key(a,'')]=0;let end=null;
  while(q.length){q.sort((x,y)=>x[0]-y[0]);const[c,n,l]=q.shift(),k=key(n,l);if(c>dist[k])continue;if(n===b){end=k;break}
-  (adj[n]||[]).forEach(([m,L])=>{const cost=c+(L==='W'?10:1+(l&&l!==L?10:0)),nl=L==='W'?'':L,nk=key(m,nl);
+  (adj[n]||[]).forEach(([m,L,w])=>{const cost=c+(L==='W'?w:1+(l&&l!==L?10:0)),nl=L==='W'?'':L,nk=key(m,nl);
    if(dist[nk]==null||cost<dist[nk]){dist[nk]=cost;prev[nk]=[k,n,L];q.push([cost,m,nl])}})}
  if(!end)return null;
  const st=[];let k=end;while(prev[k]){const[pk,pn,L]=prev[k];st.unshift({from:pn,to:k.split('|')[0],L});k=pk}
@@ -2086,7 +2086,7 @@ function krMap(a,b){
  kR=null;const hi=hotelIdx(),A0=a||(hi>=0?'p'+hi:'');
  openOv(`<div class="ph2"><b>한글 노선도 · 길찾기</b><button class="x" onclick="closeOv()" aria-label="닫기">✕</button></div>
  <div class="rtp"><div><label for="rtA">출발</label><select id="rtA" onchange="rtGo()">${rtOpts(A0)}</select></div><div><label for="rtB">도착</label><select id="rtB" onchange="rtGo()">${rtOpts(b||'')}</select></div></div>
- <div class="rtb"><button class="btn ln" onclick="rtSwap()">⇅ 출발·도착 바꾸기</button><button class="btn ln" onclick="rtSet('sKX','p${hi}')">✈️ 공항 → 숙소</button><button class="btn ln" onclick="rtSet('p${hi}','sKX')">🛫 숙소 → 공항</button></div>
+ <div class="rtb"><button class="btn ln" onclick="rtSwap()">⇅ 출발·도착 바꾸기</button><button class="btn ln" onclick="rtSet('sKX','p${hi}')">✈️ 공항 → 숙소</button><button class="btn ln" onclick="rtSet('p${hi}','sNNK')">🛫 숙소 → 난카이 난바 (라피트)</button></div>
  <div class="mzb"><button class="btn ln" onclick="kZoomBtn(1/1.5)" aria-label="작게">－ 작게</button><span id="kzl">3배</span><button class="btn" onclick="kZoomBtn(1.5)" aria-label="크게">＋ 크게</button></div>
  <div id="kvw" class="mvw kvw" style="background:#fff;color:#222;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative"><div id="kin" style="width:100%;transform-origin:0 0">${krSvg()}</div></div>
  <div id="rtres" style="margin-top:10px"></div>
@@ -2371,16 +2371,19 @@ function backupCard(){
  <div class="act" style="margin-bottom:16px"><button class="btn ln big" onclick="exportAll()">백업 파일 저장</button><button class="btn ln big" onclick="xlsxSave()">📊 엑셀로 저장</button><button class="btn ln big" onclick="$('#imp').click()">백업 파일 불러오기</button><input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importAll(this.files[0])"></div></div>`;
 }
 /* 공항 갈 시간 계산기: 출발 시간에서 거꾸로 (공항 2시간 전 도착 · 난카이 약 45분+10분 · 숙소→난바 약 25분 · T2 셔틀 약 15분) */
-function apCalc(){const t=INFO.fBackTime;if(!/^\d{1,2}:\d{2}$/.test(t||''))return `<div class="apc"><b>🧮 공항 갈 시간 계산기</b><p class="hint" style="margin:4px 0 0">위에 출발 시간을 넣으면 난바역에서 몇 시 전철을 타야 하는지 알려 줘요.</p></div>`;
- const [hh,mm]=t.split(':').map(Number),dep=hh*60+mm,t2=INFO.fBackTerm==='2';
+const RAPIT='17:00'; // 돌아가는 날 타기로 한 라피트 (난카이 난바 출발)
+function apCalc(){
  const f=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
- const ap=dep-120,ar=ap-(t2?15:0),nb=ar-55,ht=nb-25;
- return `<div class="apc"><b>🧮 공항 갈 시간 계산기</b>
+ const [rh,rm]=RAPIT.split(':').map(Number),rp=rh*60+rm,gate=rp-15,ht=gate-25,ka=rp+40,t2=INFO.fBackTerm==='2',ar=ka+(t2?15:0);
+ const t=INFO.fBackTime,ok=/^\d{1,2}:\d{2}$/.test(t||'');let warn='';
+ if(ok){const [hh,mm]=t.split(':').map(Number),gap=hh*60+mm-ar;warn=gap>=120?`<p class="hint" style="margin:6px 0 0">✅ 비행기 출발 ${esc(t)}까지 약 ${Math.floor(gap/60)}시간 ${gap%60?gap%60+'분 ':''}여유가 있어요.</p>`:`<p class="hint" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠️ 비행기 출발 ${esc(t)}까지 2시간이 안 남아요. 더 이른 라피트를 알아봐요.</p>`}
+ return `<div class="apc"><b>🧮 공항 갈 시간 계산기 · ${RAPIT} 라피트</b>
  <ol><li><span>🏨 숙소에서 나가기</span><strong>${f(ht)} 전</strong></li>
- <li><span>🚆 난바역에서 난카이 전철 타기</span><strong>${f(nb)} 전</strong></li>
- ${t2?`<li><span>🚌 공항역 도착 → 2터미널 셔틀</span><strong>${f(ar)} 전</strong></li>`:''}
- <li><span>✈️ ${t2?'2터미널':INFO.fBackTerm==='1'?'1터미널':'공항'} 도착 (출발 2시간 전)</span><strong>${f(ap)} 전</strong></li></ol>
- <p class="hint" style="margin:6px 0 0">난카이 전철 약 45분 + 표 사기·기다림 10분, 숙소→난바역 약 25분으로 잡았어요.${t2?' 2터미널은 셔틀 기다림까지 15분 더 잡았어요.':INFO.fBackTerm?'':' 터미널을 고르면 더 정확해져요.'} 맡긴 짐을 찾아야 하면 30분 더 일찍 나가요.</p></div>`}
+ <li><span>🎫 난카이 난바역 개찰구 도착</span><strong>${f(gate)} 전</strong></li>
+ <li><span>🚄 라피트 타기 (난카이 난바)</span><strong>${RAPIT}</strong></li>
+ <li><span>✈️ 간사이공항역 도착</span><strong>${f(ka)}쯤</strong></li>
+ ${t2?`<li><span>🚌 셔틀 타고 2터미널 도착</span><strong>${f(ar)}쯤</strong></li>`:''}</ol>
+ ${warn}<p class="hint" style="margin:6px 0 0">숙소→난카이 난바역 약 25분, 개찰구에서 15분 여유, 라피트 약 40분으로 잡았어요. 특급권(보통석 700엔)은 미리 사 두세요. 맡긴 짐을 찾아야 하면 20~30분 더 일찍 나가요.</p></div>`}
 function igCard(gi){
  let h='',n=-1;const sec=ISEC[gi][0];
  IF.forEach(f=>{
