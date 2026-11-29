@@ -1348,6 +1348,25 @@ function go(i){
  if(i===1)mapOpen();else{reveal();if(i===3)money()}
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+/* 안드로이드 뒤로 가기: 앱이 바로 닫히지 않게, 맨 위에 열린 것부터 하나씩 닫는다 */
+const isOn=e=>e&&e.classList.contains('on');
+function backStep(){
+ const ms=$('#ms');
+ if(isOn($('#askbg'))){askNo();return 1}
+ if(isOn($('#ov'))){closeOv();return 1}
+ if(isOn($('#sheet'))){closeSheet();return 1}
+ if(ms.classList.contains('picking')){pickNo();return 1}
+ if(ms.classList.contains('clean')){cleanSet(0);return 1}
+ if(tab===4&&infoSec){infoGo(null);return 1}
+ if(tab!==0){go(0);return 1}
+ return 0}
+let backAt=0;
+history.replaceState({osk:0},'');history.pushState({osk:1},'');
+addEventListener('popstate',()=>{
+ if(isOn($('#gate'))||!backStep()){
+  if(Date.now()-backAt<2000){history.back();return}   /* 2초 안에 또 누르면 진짜 닫기 */
+  backAt=Date.now();gtoast('한 번 더 누르면 앱이 닫혀요')}
+ history.pushState({osk:1},'')});
 
 /* ---------- 가이드 ---------- */
 const GP=['#0E9AA7,#3D6FD1','#F59E0B,#EF6C3B','#5668D9,#8E5BD6','#2BAE72,#0E9AA7','#F27F8E,#F5A25D'];
