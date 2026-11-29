@@ -86,6 +86,9 @@ h2.sec{font-family:var(--font-head);font-weight:400;font-size:22px;margin:22px 2
 :root[data-theme=dark] .dtx a{color:var(--sea)}
 .gmf{display:flex;flex-direction:column;gap:8px;padding:10px 0}
 .gme{color:var(--sub);font-size:15px;padding:12px 2px}
+.dni .gmt>span{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--sea2);padding:10px 0 2px}
+:root[data-theme=dark] .dni .gmt>span{color:var(--sea)}
+.dni .dtx{margin:0 0 10px;white-space:pre-wrap}
 .mtadd input{flex:1 1 180px;min-height:46px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--tx)}
 .nudge{display:block;width:100%;margin-top:16px;background:var(--sun);color:var(--sunt);border-radius:16px;padding:14px 16px;font-weight:800;box-shadow:0 4px 0 var(--sunt);min-height:60px}
 .nudge small{display:block;font-weight:600;font-size:14.5px}
@@ -498,6 +501,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
   <div id="mtadd"></div>
   <div id="pk"></div>
   <div id="nudge"></div>
+  <div id="dnote"></div>
   <h2 class="sec fh" id="thw"><span id="th">오늘의 길</span><button class="fold" id="tf" onclick="foldTog('t')"></button></h2>
   <div class="tl" id="tl"></div>
   <div id="un"></div>
@@ -1243,6 +1247,27 @@ function mtSave(){
 function mtDel(id){ask('이 할 일을 지울까요?',()=>{
  INFO.todos=myTodos().filter(m=>m[0]!==id);INFO.tnote=tnList().filter(m=>m[0]!==id);done.delete(id);store.set('done',[...done]);store.set('info',INFO);mustRender();
 })}
+let dnEd=null;
+const dnList=k=>(Array.isArray(INFO.dnote)?INFO.dnote:[]).filter(m=>m[1]===k).sort((a,b)=>a[2]<b[2]?-1:a[2]>b[2]?1:a[0]<b[0]?-1:1);
+function dnForm(m){return `<div class="gmf"><textarea id="dnb" maxlength="1000" placeholder="오늘 있었던 일, 먹은 것, 기억하고 싶은 것을 적어요" aria-label="기록 내용">${esc(m?m[3]:'')}</textarea><div class="r"><button class="btn" onclick="dnSave()">저장</button><button class="btn ln" onclick="dnEd=null;dnRender()">취소</button></div></div>`}
+function dnRender(){
+ const e=$('#dnote');if(!e)return;
+ if(tdSec!=='dnote'){e.innerHTML='';dnEd=null;return}
+ const d=DAYS[day],a=dnList(d.k);
+ const body=a.map(m=>dnEd===m[0]?`<div class="gmi dni">${dnForm(m)}</div>`:`<div class="gmi dni"><div class="gmt"><span>🕒 ${esc(m[2])}</span><div class="mi" style="width:auto;border:0;padding:0"><div class="mx"><button onclick="dnStart('${m[0]}')" aria-label="고치기">✎</button><button onclick="dnDel('${m[0]}')" aria-label="지우기">✕</button></div></div></div><div class="dtx">${linkify(m[3])}</div></div>`).join('');
+ const add=dnEd==='new'?dnForm(null):'';
+ e.innerHTML=`<div class="gm"><div class="gmh"><h2 class="sec">📔 ${esc(d.b)} 기록</h2>${dnEd==='new'?'':`<button class="btn" onclick="dnStart('new')">＋ 기록 쓰기</button>`}</div><div class="must">${body||(add?'':'<p class="gme">이날 있었던 일을 짧게 적어 보세요. 쓴 시각이 자동으로 붙고, 같이 쓰는 폰에도 보여요. 카드 비밀번호 같은 건 적지 마세요.</p>')}${add}</div></div>`;
+}
+function dnStart(id){dnEd=id;dnRender();const t=$('#dnb');if(t)t.focus()}
+function dnSave(){
+ const b=($('#dnb').value||'').trim().slice(0,1000);
+ if(!b){gtoast('내용을 적어 주세요');return}
+ const k=DAYS[day].k;let a=Array.isArray(INFO.dnote)?INFO.dnote.slice():[];
+ if(dnEd==='new'){if(a.filter(m=>m[1]===k).length>=100){gtoast('하루에 100개까지 적을 수 있어요');return}const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');a.push(['d'+Date.now(),k,hm,b])}
+ else a=a.map(m=>m[0]===dnEd?[m[0],m[1],m[2],b]:m);
+ INFO.dnote=a;store.set('info',INFO);dnEd=null;dnRender();gtoast('기록했어요');
+}
+function dnDel(id){ask('이 기록을 지울까요? 같이 쓰는 폰에서도 지워져요.',()=>{INFO.dnote=(INFO.dnote||[]).filter(m=>m[0]!==id);store.set('info',INFO);dnRender()})}
 let tdSec=null,tdDay=-1;
 function tdGo(k){tdSec=k||null;render();window.scrollTo(0,0)}
 function tdTiles(d){
@@ -1256,6 +1281,8 @@ function tdTiles(d){
  if(pre){const a=packList(),c=a.filter(m=>m[2]).length;T.push(['pack','🎒','짐 챙기기',c+'/'+a.length+' 챙김',c<a.length,a.filter(m=>!m[2]).slice(0,3).map(m=>m[1])]);T.push(['un','📍','가고 싶은 곳',u?u+'곳':'추가하기',false])}
  else{const r=routePts(d.k).length;T.push(['tl','🗺️','오늘의 길',n?n+'곳':'아직 없어요',false,n?[]:['⭐ 후보에서 골라 넣어요']]);T.push(['route','🧭','동선',r?r+'곳 길 보기':'장소를 넣으면 생겨요',false]);if(u)T.push(['un','📍','날짜 안 정한 곳',u+'곳',false])}
  T.push(['wish','⭐','후보',WISH.length+'곳 · 골라 넣기',false]);
+ const dn=dnList(d.k),dl=dn[dn.length-1];
+ T.push(['dnote','📔','그날 기록',dn.length?dn.length+'개':'적어 보기',false,dl?[dl[2]+' '+dl[3].replace(/\s+/g,' ').slice(0,40)]:[]]);
  return T}
 let wishDay='';
 function tdTap(k){const d=DAYS[day];
@@ -1267,7 +1294,8 @@ function render(){
  if(tdDay!==day){tdDay=day;tdSec=null}
  const T=tdTiles(d);if(tdSec&&!T.some(t=>t[0]===tdSec))tdSec=null;
  const hub=!tdSec,sh=k=>tdSec===k,pre=d.k==='pre';
- $('#thub').innerHTML=hub?`<div class="ig big">${T.map(t=>`<button class="it" onclick="tdTap('${t[0]}')">${t[4]?'<i class="dt"></i>':''}<span class="ic">${t[1]}</span>${t[2]}<small>${t[3]}</small>${(t[5]||[]).length?`<em>${t[5].map(x=>'· '+esc(x)).join('<br>')}</em>`:''}</button>`).join('')}</div>`
+ const tile=t=>`<button class="it" onclick="tdTap('${t[0]}')">${t[4]?'<i class="dt"></i>':''}<span class="ic">${t[1]}</span>${t[2]}<small>${t[3]}</small>${(t[5]||[]).length?`<em>${t[5].map(x=>'· '+esc(x)).join('<br>')}</em>`:''}</button>`;
+ $('#thub').innerHTML=hub?`<div class="ig big">${T.filter(t=>t[0]!=='dnote').map(tile).join('')}</div><div class="ig big" style="margin-top:10px">${T.filter(t=>t[0]==='dnote').map(tile).join('')}</div>`
   :`<button class="btn ln" style="margin:0 0 14px" onclick="tdGo()">← 오늘로</button>`;
  $('#mh').textContent=pre?'꼭 해야 하는 일':'이날 꼭 할 일';
  $('#nx').innerHTML=hub?nextHTML():'';
@@ -1282,6 +1310,7 @@ function render(){
  $('#tl').style.display=has?'':'none';
  $('#tl').innerHTML=has?tlHTML(d):'';
  $('#un').innerHTML=sh('un')?unHTML(d):'';
+ dnRender();
  reveal();
 }
 function reveal(){document.querySelectorAll('.pane.on .post,.pane.on .gcard').forEach((t,k)=>{t.classList.add('rv');setTimeout(()=>t.classList.add('in'),30+k*35)})}
@@ -2403,7 +2432,7 @@ function importAll(f){
 const SYNC_KEYS=['places','info','done','spent'],SYNC_PRIVATE=['pEn','pExp','emerg'];
 /* 짐·내 할 일 목록은 통째로 보내면 두 사람이 동시에 고칠 때 한쪽이 지워져서, 한 줄씩 따로 맞춘다.
    서버 칸(inf)은 그대로 쓰고 이름표만 'pack#아이디', 'todos#아이디'로 나눈다 */
-const SYNC_LISTS=['pack','todos','tnote','memos'],SYNC_CATS=['pl','sp','dn','inf'];
+const SYNC_LISTS=['pack','todos','tnote','memos','dnote'],SYNC_CATS=['pl','sp','dn','inf'];
 let syncing=false,syncUiOn=false,syncAgain=false,syncApplying=false,syncTimer=null,syncMsg='';
 const syncCfg=()=>store.get('sync',{url:'',code:'',on:false,last:0});
 function syncCur(){
@@ -2452,7 +2481,7 @@ function syncApply(D){
   });
   Object.keys(INFO).forEach(k=>{if(k.includes('#'))delete INFO[k]});
   if(JSON.stringify(INFO.wish||null)!==wb){wishLoad();try{wishClose()}catch(e){}}
-  kindsRebuild();vwHTML();try{gmRender()}catch(e){}
+  kindsRebuild();vwHTML();try{gmRender()}catch(e){}try{if(tab===0&&!dnEd&&(!tdSec||tdSec==="dnote"))render()}catch(e){}
   store.set('places',PLACES);store.set('spent',spent);store.set('done',[...done]);store.set('info',INFO);
   store.set('syncbase',D);
  }finally{syncApplying=false}
