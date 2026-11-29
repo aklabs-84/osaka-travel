@@ -633,7 +633,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
 <script>
 /* ===== 공통 지도 코어 (시안 A·B 같이 씀) ===== */
 const PLACES=[
- {id:'hotel',n:'소테츠 프레사 인 기타하마',s:'숙소',c:'stay',i:'🏨',L:'K',code:'K14',ex:'5',al:'6번 출구도 가능',lat:34.6920,lng:135.5029,eta:null,home:1,d:'사카이스지선·게이한 본선 환승 · 역과 바로 연결. 캐리어는 엘리베이터 있는 출구로.'},
+ {id:'hotel',n:'소테츠 프레사 인 기타하마',s:'숙소',c:'stay',i:'🏨',L:'K',code:'K14',ex:'5',al:'6번 출구도 가능',lat:34.68983,lng:135.50489,eta:null,home:1,d:'사카이스지선·게이한 본선 환승 · 역과 바로 연결. 캐리어는 엘리베이터 있는 출구로.'},
  {id:'morita',n:'모리타 만년필',s:'모리타',c:'shop',i:'🛍',L:'K',code:'K14',ex:'4',al:'기타하마역에서 도보 2분',lat:34.6917,lng:135.5050,chk:1,eta:['도보','3분'],d:'기타하마역에서 걸어서 2분.'},
  {id:'moto',n:'모토커피',s:'모토커피',c:'eat',i:'☕',L:'K',code:'K14',ex:'26',al:'강변 방향',lat:34.6921,lng:135.5065,eta:['도보','4분'],d:'도사보리 강변 테라스.'},
  {id:'fresco',n:'프레스코 마트',s:'프레스코',c:'shop',i:'🛒',L:'K',code:'K14',ex:'4',al:'역 연결',lat:34.6918,lng:135.5035,chk:1,eta:['도보','2분'],d:'숙소 근처 지하 슈퍼.'},
@@ -964,13 +964,20 @@ const savePlaces=()=>store.set('places',PLACES);
 /* 위치 바로잡기(1회): 예전 어림값 그대로인 장소만 새 값으로. 직접 옮긴 곳은 건드리지 않음 */
 (function(){
  if(store.get('locv',0))return;
- const F={hotel:[34.6905,135.5155,34.6920,135.5029,0],morita:[34.6912,135.5140,34.6917,135.5050,1],moto:[34.6898,135.5135,34.6921,135.5065,0],fresco:[34.6908,135.5150,34.6918,135.5035,1],life:[34.6823,135.5154,34.6826,135.5065,1],dot:[34.6687,135.5013,34.6690,135.5016,0],itoya:[34.7055,135.4983,34.7027,135.4984,1],harbs:[34.6655,135.5011,34.6616,135.5017,1],nankai:[34.6659,135.5008,34.6659,135.5008,1]};
+ const F={hotel:[34.6905,135.5155,34.68983,135.50489,0],morita:[34.6912,135.5140,34.6917,135.5050,1],moto:[34.6898,135.5135,34.6921,135.5065,0],fresco:[34.6908,135.5150,34.6918,135.5035,1],life:[34.6823,135.5154,34.6826,135.5065,1],dot:[34.6687,135.5013,34.6690,135.5016,0],itoya:[34.7055,135.4983,34.7027,135.4984,1],harbs:[34.6655,135.5011,34.6616,135.5017,1],nankai:[34.6659,135.5008,34.6659,135.5008,1]};
  let ch=0;
  PLACES.forEach(p=>{const f=F[p.id];if(!f||p.lat==null)return;
   if(Math.abs(p.lat-f[0])<1e-6&&Math.abs(p.lng-f[1])<1e-6){p.lat=f[2];p.lng=f[3];if(f[4])p.chk=1;ch=1}
   else if(f[4]&&Math.abs(p.lat-f[2])<1e-6&&Math.abs(p.lng-f[3])<1e-6){p.chk=1;ch=1}});
  if(ch)savePlaces();
  store.set('locv',1);
+})();
+/* 숙소 위치 바로잡기(2차): 예전 값(34.6920,135.5029) 그대로면 구글 지도 위치(고라이바시 2-4-10)로 */
+(function(){
+ if(store.get('locv2',0))return;
+ const h=PLACES.find(p=>p.id==='hotel');
+ if(h&&Math.abs(h.lat-34.6920)<1e-6&&Math.abs(h.lng-135.5029)<1e-6){h.lat=34.68983;h.lng=135.50489;savePlaces()}
+ store.set('locv2',1);
 })();
 const INFO_DEF={hotelKo:'소테츠 프레사 인 기타하마',hotelEn:'Sotetsu Fresa Inn Kitahama',hotelJa:'相鉄フレッサイン 北浜',addrJa:'〒541-0043 大阪府大阪市中央区高麗橋2-4-10',addr:'2-4-10 Koraibashi, Chuo Ward, Osaka City, Osaka Prefecture, 541-0043, Japan',phone:'+81 6-7711-2203',inDate:'2026-11-30',outDate:'2026-12-02',fOutNo:'',fOutTerm:'',fOutTime:'',fOutDep:'',fBackArr:'',fBackNo:'',fBackTerm:'',fBackTime:'',fOutDate:'',fOutFrom:'',fOutBoard:'',fOutGate:'',fBackDate:'',fBackBoard:'',fBackGate:'',fBackTo:'',pEn:'',pExp:'',emerg:'',rate:8.6};
 const INFO=Object.assign({},INFO_DEF,store.get('info',{}));
