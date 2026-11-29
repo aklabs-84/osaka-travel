@@ -315,10 +315,13 @@ body.mapmode #ms{display:block}
 #ms.clean .pcard .t4{display:flex;margin-top:8px}
 .pcard .t4 .btn{flex:1;padding:10px 8px;font-size:15px;font-weight:800}
 .myb.on{background:#C2187A;border-color:#C2187A;color:#fff}
-.mystrip{display:none;align-items:center;gap:7px;font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:8px 16px;background:var(--card);color:var(--tx);border:2px solid #C2187A;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
-.mystrip b{color:#C2187A}.mystrip .rdot{width:12px;height:12px;border-radius:50%;flex:none}
+.mystrip{display:none;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px 8px;font-weight:800;font-size:14.5px;padding:7px 8px 7px 12px;max-width:calc(100vw - 24px);background:var(--card);color:var(--tx);border:2px solid #C2187A;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.mystrip .mst{display:flex;align-items:center;gap:6px}.mystrip .mst b{color:#C2187A}.mystrip .rdot{width:12px;height:12px;border-radius:50%;flex:none}
+.mystrip button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid #C2187A;background:var(--card);color:#C2187A;cursor:pointer}
+.mystrip button:active{transform:scale(.96)}
+.mystrip .myvw{background:#C2187A;color:#fff}
+.mystrip.lk .mlk{background:#FCE4F0}
 #ms.clean .mystrip.on{display:flex}
-.mystrip:active{transform:scale(.97)}
 .rtip,.rnone{margin:8px 0 2px;font-size:13px;line-height:1.55;color:var(--sub)}
 .mk .rn{position:absolute;left:6px;top:-32px;box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
 .mk.rt .pi{border-width:4px}
@@ -626,7 +629,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
   <button class="mback" id="bBack" aria-label="버튼·카드 다시 보기" onclick="cleanSet(0)">↩ 다시 보기</button>
   <div class="cross"></div>
   <div class="pickbar"><button class="btn ln" style="background:var(--card)" onclick="pickNo()">취소</button><button class="btn" onclick="pickOk()">여기로 정하기</button></div>
-  <div class="railw" id="railw"><button class="mystrip" id="mystrip" onclick="myView()" aria-label="내가 고른 길 보기"></button><button class="railtg" id="railtg" onclick="railTog()"></button><div class="rail" id="rail"></div></div>
+  <div class="railw" id="railw"><div class="mystrip" id="mystrip" role="group" aria-label="내가 고른 길"></div><button class="railtg" id="railtg" onclick="railTog()"></button><div class="rail" id="rail"></div></div>
 </div>
 
 <div id="offbar">📴 인터넷이 없어요 · 저장된 내용으로 보여 드려요</div>
@@ -1235,7 +1238,11 @@ function myAdd(kind,idx){
  if(L.length>=25){gtoast('25곳까지 넣을 수 있어요');return}
  L.push(x);mySave(L,`${L.length}번째로 넣었어요 · ${x.n}`);
 }
-function myTog(kind,idx){const k=myIdx(kind,idx);if(k>=0)myDel(k);else myAdd(kind,idx)}
+let myLink=false;   /* 지도만 화면 '이어 고르기': 켜져 있으면 핀만 눌러도 다음 번호로 이어진다 */
+function myTog(kind,idx){const k=myIdx(kind,idx);if(k>=0)myDel(k);else{if(isClean())myLink=true;myAdd(kind,idx)}}
+function myLinkSet(on){myLink=!!on;myBtns();gtoast(on?'이제 핀을 누르면 차례로 이어져요':'이어 고르기를 껐어요 · 핀을 누르면 카드가 열려요')}
+/* 지도만 화면에서 핀을 눌렀을 때: 이어 고르기 중이면 새 핀은 바로 넣고, 이미 넣은 핀은 카드를 연다 */
+function myLinkTap(kind,idx){if(!(isClean()&&myLink))return false;if(myIdx(kind,idx)>=0)return false;myAdd(kind,idx);return true}
 function myDel(k){const L=myList().slice(),x=L.splice(k,1)[0];if(x)mySave(L,`뺐어요 · ${x.n}`)}
 function myMove(k,d){const L=myList().slice(),j=k+d;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];mySave(L)}
 function myClear(){ask('내가 고른 길을 모두 비울까요? 같이 쓰는 폰에서도 비워져요. 날짜별 일정은 그대로예요.',()=>mySave([],'내가 고른 길을 비웠어요'))}
@@ -1250,9 +1257,10 @@ function myTap(k){
 function myBtns(){
  document.querySelectorAll('.myb').forEach(b=>{const k=myIdx(b.dataset.k,+b.dataset.x);b.classList.toggle('on',k>=0);b.setAttribute('aria-pressed',k>=0);b.textContent=k>=0?`✓ ${k+1}번째 · 빼기`:'➕ 내 길에'});
  const st=$('#mystrip'),n=myList().length;if(!st)return;
- st.classList.toggle('on',n>0);st.innerHTML=`<i class="rdot" style="background:${MYCOL}"></i>🧭 내 길 ${n}곳 <b>· 보기</b>`;
+ st.classList.toggle('on',n>0);st.classList.toggle('lk',myLink);
+ st.innerHTML=`<span class="mst"><i class="rdot" style="background:${MYCOL}"></i>내 길 ${n}곳${myLink?' · <b>핀을 누르면 이어져요</b>':''}</span><button type="button" class="mlk" onclick="myLinkSet(${!myLink})" aria-pressed="${myLink}">${myLink?'✓ 다 골랐어요':'➕ 이어 고르기'}</button><button type="button" class="myvw" onclick="myView()">보기</button>`;
 }
-function myView(){cleanSet(0);rOpen=true;rEdit=false;routeShow('my')}
+function myView(){myLink=false;cleanSet(0);rOpen=true;rEdit=false;routeShow('my')}
 function myPanel(e,days){
  const col=MYCOL,P=myPts(),n=P.length,[ks,ke]=myse(),EN={home:'🏨 숙소'};
  const head=`<div class="rhd"><b><i class="rdot" style="background:${col}"></i>내가 고른 길 · ${n}곳</b><span class="rbt"><button type="button" onclick="rOpen=!rOpen;routePanel()" aria-expanded="${rOpen}">${rOpen?'접기':'목록·길찾기'}</button><button type="button" class="rx" onclick="rOpen=false;routeShow('')" aria-label="동선 끄기">✕</button></span></div>`;
@@ -1540,7 +1548,7 @@ function srchInit(){
  $('#msq').addEventListener('input',srchList);
  $('#msl').addEventListener('click',e=>{const b=e.target.closest('.si');if(!b)return;srchOpen(false);pick(+b.dataset.i)});
 }
-function cleanSet(on){if(on){wishClose();pick(-1)}$('#ms').classList.toggle('clean',!!on);if(on&&!rDay&&myList().length)routeShow('my',1);if(on)$('#bBack').focus();else $('#bClean').focus()}
+function cleanSet(on){if(!on)myLink=false;if(on){wishClose();pick(-1)}$('#ms').classList.toggle('clean',!!on);if(on&&!rDay&&myList().length)routeShow('my',1);if(on)$('#bBack').focus();else $('#bClean').focus()}
 function labSet(on,keep){OMap.setLabels(on);const b=$('#bLab');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(!keep)store.set('maplabels',on?1:0)}
 /* ---------- 가고 싶은 곳 후보 (⭐후보 버튼) ---------- */
 const WEMO={cafe:'☕',udon:'🥢',ramen:'🍜',food:'🍢',stat:'🖊',shop:'🛍',see:'✨',stay:'🏨'};
@@ -1705,7 +1713,7 @@ function listInit(){
 }
 function mapOpen(){
  if(!railBuilt){railBuilt=true;railHTML();bindRail();
-  OMap.init({el:'map',accent:'#0E9AA7',drawerH:()=>150,routeTop,onPick:i=>{wishClose();if(i>=0&&rDay==='my'&&!isClean()){myAdd('p',i);return}if(i>=0)pick(i);else if(isClean())pick(-1)},onWish:j=>{if(rDay==='my'&&!isClean()){myAdd('w',j);return}wishPick(j)},onMy:k=>myTap(k),onReady:()=>{if(rDay==='my')routeShow('my',1)},toast:gtoast,simple:true,noLine:true,road:'#ffffff'});
+  OMap.init({el:'map',accent:'#0E9AA7',drawerH:()=>150,routeTop,onPick:i=>{if(i>=0&&myLinkTap('p',i))return;wishClose();if(i>=0&&rDay==='my'&&!isClean()){myAdd('p',i);return}if(i>=0)pick(i);else if(isClean())pick(-1)},onWish:j=>{if(myLinkTap('w',j))return;if(rDay==='my'&&!isClean()){myAdd('w',j);return}wishPick(j)},onMy:k=>myTap(k),onReady:()=>{if(rDay==='my')routeShow('my',1)},toast:gtoast,simple:true,noLine:true,road:'#ffffff'});
   labSet(!!store.get('maplabels',0),1);
   $('#bLab').onclick=()=>labSet(!OMap.labels);
   $('#bLoc').onclick=OMap.locate;$('#bAll').onclick=()=>OMap.fit(true);$('#bIn').onclick=()=>OMap.zoom(1);$('#bOut').onclick=()=>OMap.zoom(-1);
