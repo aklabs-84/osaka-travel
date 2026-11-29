@@ -924,7 +924,7 @@ const savePlaces=()=>store.set('places',PLACES);
  if(ch)savePlaces();
  store.set('locv',1);
 })();
-const INFO_DEF={hotelKo:'소테츠 프레사 인 기타하마',hotelEn:'Sotetsu Fresa Inn Kitahama',hotelJa:'相鉄フレッサイン 北浜',addrJa:'〒541-0043 大阪府大阪市中央区高麗橋2-4-10',addr:'2-4-10 Koraibashi, Chuo Ward, Osaka City, Osaka Prefecture, 541-0043, Japan',phone:'+81 6-7711-2203',inDate:'2026-11-30',outDate:'2026-12-02',fOutNo:'',fOutTerm:'',fOutTime:'',fBackNo:'',fBackTerm:'',fBackTime:'',fOutDate:'',fOutFrom:'',fOutBoard:'',fOutGate:'',fBackDate:'',fBackBoard:'',fBackGate:'',fBackTo:'',pEn:'',pExp:'',emerg:'',rate:8.6};
+const INFO_DEF={hotelKo:'소테츠 프레사 인 기타하마',hotelEn:'Sotetsu Fresa Inn Kitahama',hotelJa:'相鉄フレッサイン 北浜',addrJa:'〒541-0043 大阪府大阪市中央区高麗橋2-4-10',addr:'2-4-10 Koraibashi, Chuo Ward, Osaka City, Osaka Prefecture, 541-0043, Japan',phone:'+81 6-7711-2203',inDate:'2026-11-30',outDate:'2026-12-02',fOutNo:'',fOutTerm:'',fOutTime:'',fOutDep:'',fBackArr:'',fBackNo:'',fBackTerm:'',fBackTime:'',fOutDate:'',fOutFrom:'',fOutBoard:'',fOutGate:'',fBackDate:'',fBackBoard:'',fBackGate:'',fBackTo:'',pEn:'',pExp:'',emerg:'',rate:8.6};
 const INFO=Object.assign({},INFO_DEF,store.get('info',{}));
 /* 후보 목록: 처음엔 붙박이(WISH0), 새로고침으로 바꾸면 INFO.wish.list (같이 쓰기로 동행자에게도 감) */
 const WISH_URL0='https://maps.app.goo.gl/sujSk9VRQptFruF89';
@@ -2107,17 +2107,19 @@ const IF=[
  ['fOutDate','날짜','date'],
  ['fOutFrom','한국에서 타는 공항','kr'],
  ['fOutBoard','탑승 시작 시간','time','','','탑승권에 적힌 "Boarding" 시간이에요. 이때까지 탑승구 앞에 가 있어요.'],
+ ['fOutDep','출발 시간','time','','','e티켓에 적힌 비행기가 뜨는 시간이에요.'],
  ['fOutGate','탑승구·좌석 (몰라도 돼요)','text','예: 탑승구 23 · 좌석 32A'],
  ['fOutTerm','간사이공항 도착 터미널','sel'],
- ['fOutTime','도착 시간','time'],
+ ['fOutTime','도착 시간 (일본)','time'],
  ['sec','🛫 오는 비행기'],
  ['fBackNo','편명','text','예: KE724'],
  ['fBackDate','날짜','date'],
  ['fBackTerm','간사이공항 출발 터미널','sel'],
  ['fBackBoard','탑승 시작 시간','time','','','탑승권에 적힌 "Boarding" 시간이에요.'],
- ['fBackTime','출발 시간','time'],
+ ['fBackTime','출발 시간','time','','','e티켓에 적힌 비행기가 뜨는 시간이에요.'],
  ['fBackGate','탑승구·좌석 (몰라도 돼요)','text','예: 탑승구 12 · 좌석 32A'],
  ['fBackTo','한국 도착 공항','kr'],
+ ['fBackArr','도착 시간 (한국)','time'],
  ['sec','🪪 여권 (번호는 받지 않아요)'],
  ['pEn','여권 영문 이름','text','항공권·호텔과 같아야 해요'],
  ['pExp','여권 만료일','date'],
@@ -2409,8 +2411,8 @@ function reportDoc(){
  const GN={before:'출발 전',air:'비행기·공항',arrive:'도착한 날',back:'돌아오는 날'};
  const todo=TODOS.map(t=>[GN[t.grp]||t.grp,t.t,done.has(t.id)?'완료':'']).concat(myTodos().map(m=>[(DAYS.find(x=>x.k===m[2])||{b:'기타'}).b,m[1],done.has(m[0])?'완료':'']));
  const I=INFO,info=[['숙소 이름',I.hotelKo],['숙소 영문 이름',I.hotelEn],['숙소 주소',I.addr],['숙소 전화',I.phone],['체크인',I.inDate],['체크아웃',I.outDate],['가는 편명',I.fOutNo],['가는 편 도착 터미널',I.fOutTerm?I.fOutTerm+'터미널':''],['가는 편 도착 시간',I.fOutTime],['오는 편명',I.fBackNo],['오는 편 출발 터미널',I.fBackTerm?I.fBackTerm+'터미널':''],['오는 편 출발 시간',I.fBackTime]];
- info.splice(6,0,['가는 날짜',I.fOutDate],['한국에서 타는 공항',krName(I.fOutFrom)],['가는 편 탑승 시작',I.fOutBoard],['가는 편 탑승구·좌석',I.fOutGate]);
- info.push(['오는 날짜',I.fBackDate],['오는 편 탑승 시작',I.fBackBoard],['오는 편 탑승구·좌석',I.fBackGate],['한국 도착 공항',krName(I.fBackTo)]);
+ info.splice(6,0,['가는 날짜',I.fOutDate],['한국에서 타는 공항',krName(I.fOutFrom)],['가는 편 탑승 시작',I.fOutBoard],['가는 편 출발 시간',I.fOutDep],['가는 편 탑승구·좌석',I.fOutGate]);
+ info.push(['오는 날짜',I.fBackDate],['오는 편 탑승 시작',I.fBackBoard],['오는 편 탑승구·좌석',I.fBackGate],['한국 도착 공항',krName(I.fBackTo)],['오는 편 한국 도착 시간',I.fBackArr]);
  return {plan,places,ex,cats:EXK.map(k=>k[2]),rate:Math.round(I.rate*100),todo,info,title:'오사카 여행 ('+I.inDate+' ~ '+I.outDate+')'};
 }
 /* ---------- 슈퍼베이스 동기화: 바뀐 항목만 올리고, 새 것만 받는다 ---------- */
