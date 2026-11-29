@@ -1,5 +1,5 @@
 /* 영수증 읽기 함수 (Vercel)
- * 앱이 보낸 사진 → Gemini → 합계·가게·품목·종류.
+ * 앱이 보낸 사진 → Gemini → 합계·가게·품목 요약·종류 + 품목별 목록(list).
  * 열쇠는 Vercel 환경변수에만 있다: GEMINI_KEY_FREE(먼저 씀), GEMINI_KEY_PAID(무료가 막히면 씀),
  * GEMINI_MODEL(기본 모델), GEMINI_MODEL_STRONG(선택: 합계를 못 읽었을 때 한 번 더 읽는 모델).
  * 여행 코드가 맞는 사람만, 여행마다 하루 횟수 제한(슈퍼베이스 rc_take). 열쇠는 응답에 절대 싣지 않는다. */
@@ -11,6 +11,8 @@ const PROMPT = '이것은 일본 여행 중 받은 영수증 사진이다. 아�
   '- store: 가게 이름(한국어로 읽기 쉽게, 15자 이내. 모르면 빈 문자열)\n' +
   '- items: 산 품목을 한국어로 짧게 요약(예: "라멘, 교자, 맥주"). 20자 이내, 많으면 대표 2~3개 + "외"\n' +
   '- cat: food(식당·카페·편의점 음식), move(교통), shop(쇼핑), do(관광·입장), etc(그 외) 중 하나\n' +
+  '- list: 산 품목을 한 줄씩. n=품목 이름(한국어로 짧게, 12자 이내), y=그 품목에 낸 금액(엔, 정수, 수량·품목 할인 반영), cat=위 cat과 같은 5가지 중 그 품목에 맞는 것. ' +
+  '소계·세금·합계·결제 수단·거스름돈·포인트 줄은 넣지 않는다. 최대 15개, 더 많으면 금액 큰 순서로 14개 + 나머지를 n="그 외 N개"로 묶는다. 못 읽으면 빈 배열\n' +
   '영수증이 아니거나 읽을 수 없으면 total을 0으로 한다.';
 
 async function take(trip, kind) {
@@ -32,7 +34,10 @@ async function gemini(key, model, img) {
       temperature: 0, responseMimeType: 'application/json',
       responseSchema: { type: 'OBJECT', properties: {
         total: { type: 'INTEGER' }, store: { type: 'STRING' }, items: { type: 'STRING' },
-        cat: { type: 'STRING', enum: CATS } }, required: ['total', 'store', 'items', 'cat'] }
+        cat: { type: 'STRING', enum: CATS },
+        list: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+          n: { type: 'STRING' }, y: { type: 'INTEGER' }, cat: { type: 'STRING', enum: CATS } }, required: ['n', 'y', 'cat'] } } },
+        required: ['total', 'store', 'items', 'cat', 'list'] }
     }
   };
   let res;
@@ -49,7 +54,10 @@ async function gemini(key, model, img) {
     const r = JSON.parse(t);
     return { s: 'ok', r: {
       total: Math.max(0, Math.round(+r.total || 0)), store: String(r.store || '').slice(0, 20),
-      items: String(r.items || '').slice(0, 30), cat: CATS.includes(r.cat) ? r.cat : 'etc' } };
+      items: String(r.items || '').slice(0, 30), cat: CATS.includes(r.cat) ? r.cat : 'etc',
+      list: (Array.isArray(r.list) ? r.list : []).map(x => ({                // 품목별 줄 (앱이 골라서 여러 줄로 기록)
+        n: String((x && x.n) || '').trim().slice(0, 14), y: Math.round(+(x && x.y) || 0),
+        cat: CATS.includes(x && x.cat) ? x.cat : 'etc' })).filter(x => x.n && x.y > 0).slice(0, 15) } };
   } catch (e) { return { s: 'retry' }; }
 }
 

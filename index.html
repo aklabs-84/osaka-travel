@@ -352,6 +352,18 @@ body.mapmode #ms{display:block}
 .q button:active{transform:translateY(2px);background:var(--line)}
 .addex{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 var(--line);margin-top:14px}
 .addex .fr{margin-bottom:10px}
+.rqw{margin-top:4px;border:2px solid var(--sea);border-radius:14px;padding:12px;background:var(--bg)}
+.rqh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rqh b{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rqh .x{width:40px;height:40px;border:0;background:none;color:var(--sub);font-size:18px;border-radius:10px;cursor:pointer}
+.rqs{font-size:14px;color:var(--sub);margin:0 0 8px;line-height:1.5}
+.rqr{display:grid;grid-template-columns:28px minmax(0,1fr) 84px 44px;gap:6px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}
+.rqr input[type=checkbox]{width:24px;height:24px;min-height:0;padding:0;accent-color:var(--sea)}
+.rqr input.rqn,.rqr input.rqy{min-height:42px;padding:6px 8px;font-size:16px;border-width:1.5px;border-radius:10px;background:var(--card)}.rqr input.rqy{text-align:right;font-family:var(--font-num)}
+.rqr .rqc{height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:20px;cursor:pointer}
+.rqw[hidden],.rqr[hidden]{display:none}
+.rqr.off .rqn,.rqr.off .rqy,.rqr.off .rqc{opacity:.4}
+.rqr.dif .rqn{border-style:dashed}
+.rqt{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;padding:8px 2px 10px;border-top:2px solid var(--line)}.rqt .ok{color:var(--ok)}.rqt .ng{color:var(--warn)}
+.rqb{display:flex;flex-direction:column;gap:8px}.rqb .btn{width:100%}
 .scan{width:100%;margin-bottom:12px;padding:12px 10px;border-radius:14px;border:2px dashed var(--line);background:transparent;font:inherit;font-weight:700;color:inherit;cursor:pointer}
 .scan:hover{background:var(--line)}
 .scan:disabled{opacity:.55;cursor:default}
@@ -535,6 +547,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
     <div class="fl" style="margin-bottom:10px"><span>무엇에 쓴 돈?</span><div class="opts" id="exk"></div></div>
     <div class="fl" style="margin-bottom:10px"><span>쓴 곳</span><input id="exn" placeholder="예: 라멘, 지하철, 기념품" maxlength="40"></div>
     <div class="fr"><input id="exy" type="number" inputmode="numeric" placeholder="엔 (¥)" aria-label="금액(엔)"><button class="btn" onclick="addEx()">기록</button></div>
+    <div class="rqw" id="rqw" hidden></div>
   </div>
   <div class="calc2"><b>💱 환율 계산기</b>
    <div class="cr"><input id="yen" type="number" inputmode="numeric" placeholder="0" aria-label="엔"><em>엔 ¥</em></div>
@@ -2197,7 +2210,7 @@ function maskClose(){MK=null;closeOv()}
 function maskGo(){if(!MK)return;const cv=document.createElement('canvas');cv.width=MK.base.width;cv.height=MK.base.height;maskPaint(cv.getContext('2d'));
  const img=cv.toDataURL('image/jpeg',0.8).split(',')[1];MK=null;closeOv();scanSend(img)}
 async function scanSend(img){
- const b=$('#scanb'),t0=b.textContent;b.disabled=true;b.textContent='⏳ 영수증을 읽는 중… (몇 초)';
+ rcClose();const b=$('#scanb'),t0=b.textContent;b.disabled=true;b.textContent='⏳ 영수증을 읽는 중… (몇 초)';
  try{
   const c=syncCfg();
   let j=null;
@@ -2209,13 +2222,43 @@ async function scanSend(img){
   $('#exy').value=j.total;
   $('#exn').value=[j.store,j.items].filter(Boolean).join(' · ').slice(0,40);
   if(EXK.some(x=>x[0]===j.cat)){exc=j.cat;exkHTML()}
-  gtoast('읽었어요! 맞는지 보고 "기록"을 눌러 주세요');
+  if(Array.isArray(j.list)&&j.list.length>=2){rcOpen(j);gtoast('품목을 나눠 읽었어요! 맞는지 보고 기록해 주세요')}
+  else gtoast('읽었어요! 맞는지 보고 "기록"을 눌러 주세요');
  }catch(e){
   const m=e.message;
   gtoast(m==='nokey'?'AI 열쇠가 아직 없어요. 직접 입력해 주세요':m==='trip'?'같이 쓰기 코드를 확인해 주세요':m==='limit'?'오늘 읽기 한도를 다 썼어요. 직접 입력해 주세요':m==='code'?'비밀 코드가 달라요':m==='img'?'사진을 읽을 수 없어요':'읽기에 실패했어요. 직접 입력해 주세요');
  }finally{b.disabled=false;b.textContent=t0}
 }
-function addEx(){const n=$('#exn').value.trim()||'기타',y=Math.round(+$('#exy').value);if(!y||y<=0){gtoast('금액(엔)을 넣어 주세요');return}spent.unshift({n,y,c:exc,t:Date.now()});$('#exn').value='';$('#exy').value='';saveEx()}
+/* 영수증 품목 고르기: 읽은 품목을 한 줄씩 보여 주고, 고른 것만 가계부에 여러 줄로 넣는다.
+   품목 합과 영수증 합계가 다르면(따로 붙는 세금·할인) 차이를 한 줄로 넣어 총액을 실제 낸 돈과 맞춘다. */
+let RC=null;
+const exEmo=c=>(EXK.find(x=>x[0]===c)||EXK[4])[1];
+function rcOpen(j){RC={store:String(j.store||''),total:+j.total||0,cat:EXK.some(x=>x[0]===j.cat)?j.cat:'etc',
+ rows:j.list.map(x=>({n:String(x.n||''),y:Math.round(+x.y||0),c:EXK.some(k=>k[0]===x.cat)?x.cat:'etc',on:1})),dOn:1};rcHTML();
+ setTimeout(()=>$('#rqw').scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+function rcClose(){RC=null;const e=$('#rqw');e.hidden=true;e.innerHTML=''}
+const rcSum=()=>RC.rows.reduce((a,r)=>a+(r.y||0),0);
+const rcDiff=()=>RC.total-rcSum();
+function rcPick(){const out=RC.rows.filter(r=>r.on&&r.n.trim()&&r.y);const d=rcDiff();if(d&&RC.dOn)out.push({n:d>0?'세금·차이':'할인·차이',y:d,c:RC.cat});return out}
+function rcFoot(){
+ const d=rcDiff(),p=rcPick(),t=p.reduce((a,r)=>a+r.y,0),all=t===RC.total;
+ $('#rqt').innerHTML=`<span>고른 합 ¥${t.toLocaleString()}</span><span class="${all?'ok':'ng'}">${all?'✓ 영수증과 같아요':'영수증 ¥'+RC.total.toLocaleString()}</span>`;
+ const dr=$('#rqd');if(dr){dr.hidden=!d;dr.querySelector('.rqy').value=d;dr.querySelector('.rqn').value=d>0?'세금·차이':'할인·차이'}
+ const b=$('#rqgo');b.textContent=p.length?`품목별로 ${p.length}줄 기록`:'고른 품목이 없어요';b.disabled=!p.length}
+function rcHTML(){
+ const e=$('#rqw');e.hidden=false;const d=rcDiff();
+ e.innerHTML=`<div class="rqh"><b>🧾 ${esc(RC.store||'영수증')} · 합계 ¥${RC.total.toLocaleString()}</b><button class="x" aria-label="품목 나누기 닫기" onclick="rcClose()">✕</button></div>
+ <p class="rqs">빼고 싶은 품목은 체크를 끄고, 이름·금액·종류는 눌러서 고칠 수 있어요.</p>
+ ${RC.rows.map((r,i)=>`<div class="rqr${r.on?'':' off'}"><input type="checkbox" ${r.on?'checked':''} aria-label="${esc(r.n)} 넣기" onchange="RC.rows[${i}].on=this.checked?1:0;this.parentNode.classList.toggle('off',!this.checked);rcFoot()"><input class="rqn" value="${esc(r.n)}" maxlength="30" aria-label="품목 이름" oninput="RC.rows[${i}].n=this.value;rcFoot()"><input class="rqy" type="number" inputmode="numeric" value="${r.y}" aria-label="금액(엔)" oninput="RC.rows[${i}].y=Math.round(+this.value||0);rcFoot()"><button class="rqc" aria-label="종류 바꾸기: ${exName(r.c)}" title="${exName(r.c)}" onclick="rcCat(${i})">${exEmo(r.c)}</button></div>`).join('')}
+ <div class="rqr dif${RC.dOn?'':' off'}" id="rqd" ${d?'':'hidden'}><input type="checkbox" ${RC.dOn?'checked':''} aria-label="세금·할인 차이 넣기" onchange="RC.dOn=this.checked?1:0;this.parentNode.classList.toggle('off',!this.checked);rcFoot()"><input class="rqn" value="" readonly aria-label="차이 이름"><input class="rqy" type="number" value="${d}" readonly aria-label="차이 금액(엔)"><button class="rqc" aria-label="종류 바꾸기: ${exName(RC.cat)}" onclick="rcCat(-1)">${exEmo(RC.cat)}</button></div>
+ <div class="rqt" id="rqt"></div>
+ <div class="rqb"><button class="btn" id="rqgo" onclick="rcSave()"></button><button class="btn ln" onclick="addEx()">한 줄로 합쳐 기록</button></div>`;
+ rcFoot()}
+function rcCat(i){const cur=i<0?RC.cat:RC.rows[i].c,nx=EXK[(EXK.findIndex(x=>x[0]===cur)+1)%EXK.length][0];if(i<0)RC.cat=nx;else RC.rows[i].c=nx;rcHTML()}
+function rcSave(){if(!RC)return;const p=rcPick();if(!p.length)return;const t0=Date.now(),st=RC.store.trim();
+ spent.unshift(...p.map((r,k)=>({n:((st?st+' · ':'')+r.n.trim()).slice(0,40),y:r.y,c:r.c,t:t0+k})));   /* t가 같으면 같이 쓰기에서 서로 덮으니 1씩 다르게 */
+ $('#exn').value='';$('#exy').value='';rcClose();saveEx();gtoast(p.length+'줄 기록했어요')}
+function addEx(){const n=$('#exn').value.trim()||'기타',y=Math.round(+$('#exy').value);if(!y||y<=0){gtoast('금액(엔)을 넣어 주세요');return}spent.unshift({n,y,c:exc,t:Date.now()});$('#exn').value='';$('#exy').value='';rcClose();saveEx()}
 function quick(n,y,c){spent.unshift({n,y,c:c||exc,t:Date.now()});saveEx()}
 function delEx(k){spent.splice(k,1);saveEx()}
 $('#yen').oninput=()=>calcSync();
