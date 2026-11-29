@@ -759,7 +759,7 @@ const OMap=(()=>{
      add(e,cx,cy,1);return;
     }
     const j=c.m[0],w=WISH[j];
-    const e=box('mk wk'+(j===wSel?' sel':''),'<span class="pi">'+WEMO[w[2]]+'</span>'+(z>=15.3||j===wSel?'<span class="pl">'+esc(w[0])+'</span>':''));
+    const e=box('mk wk'+(j===wSel?' sel':''),'<span class="pi">'+(WEMO[w[2]]||'⭐')+'</span>'+(z>=15.3||j===wSel?'<span class="pl">'+esc(w[0])+'</span>':''));
     e.onclick=ev=>{ev.stopPropagation();opt.onWish&&opt.onWish(j)};
     add(e,w[8],w[7],j===wSel?8:1);
    });
@@ -953,7 +953,15 @@ const INFO=Object.assign({},INFO_DEF,store.get('info',{}));
 /* 후보 목록: 처음엔 붙박이(WISH0), 새로고침으로 바꾸면 INFO.wish.list (같이 쓰기로 동행자에게도 감) */
 const WISH_URL0='https://maps.app.goo.gl/sujSk9VRQptFruF89';
 let WISH=WISH0;
-function wishLoad(){const o=INFO.wish;WISH=o&&Array.isArray(o.list)&&o.list.length?o.list:WISH0}
+/* 구글 저장목록엔 장소 종류가 없어서, 새로 들어온 곳은 이름으로 종류를 짐작한다 (못 맞히면 ⭐) */
+const WGUESS=[['cafe',/coffee|cafe|café|카페|커피|珈琲|喫茶|베이커리|bakery|빵집|パン|티하우스|tea ?room/i],['ramen',/라멘|ラーメン|ramen|라면|소바|そば|soba/i],['udon',/우동|うどん|udon/i],
+ ['food',/식당|이자카야|居酒屋|야키니쿠|焼肉|스시|초밥|寿司|鮨|타코야키|たこ焼|오코노미|お好み|쿠시카츠|串カツ|꼬치|야키토리|焼鳥|돈카츠|とんかつ|규카츠|장어|うなぎ|unagi|restaurant|레스토랑|키친|kitchen|grill|dining|食堂/i],
+ ['stat',/문구|stationery|로프트|loft|핸즈|hands|만년필|文具/i],
+ ['shop',/돈키호테|ドン・キホーテ|don quijote|다이소|daiso|유니클로|uniqlo|백화점|아울렛|outlet|쇼핑|mall|쇼핑몰|마켓|market|store|스토어|shop|숍/i],
+ ['see',/신사|神社|寺|temple|shrine|오사카성|城|castle|공원|park|타워|tower|전망|박물관|museum|미술관|수족관|aquarium|정원|garden/i]];
+const wGuess=n=>{const t=String(n||'');const g=WGUESS.find(x=>x[1].test(t));return g?g[0]:''};
+const wFix=w=>w&&!w[2]&&wGuess(w[0])?[w[0],w[1],wGuess(w[0]),...w.slice(3)]:w;
+function wishLoad(){const o=INFO.wish;WISH=o&&Array.isArray(o.list)&&o.list.length?o.list.map(wFix):WISH0}
 wishLoad();
 /* 내가 만든 장소 종류: INFO.kinds = [[아이디,이모티콘,이름],…] (정보와 함께 같이 쓰기로 동기화) */
 function kindsRebuild(){
@@ -1441,7 +1449,7 @@ function wishDiff(L,url){
   if(!old&&x.lat!=null){let best=0.03;pool.forEach(w=>{if(used.has(w))return;const d=hv({lat:w[7],lng:w[8]},x);if(d<best){best=d;old=w}})}
   if(old){used.add(old);keep.push(old);return}
   if(x.lat==null||x.lng==null){noLoc++;return}
-  add.push([String(x.n).slice(0,40),'새로 추가','','','','',String(x.memo||'').slice(0,80),+x.lat,+x.lng]);
+  add.push([String(x.n).slice(0,40),'새로 추가',wGuess(x.n),'','','',String(x.memo||'').slice(0,80),+x.lat,+x.lng]);
  });
  const list=keep.concat(add),inNew=new Set(list.map(w=>wKey(w[0])));
  const gone=WISH.filter(w=>!inNew.has(wKey(w[0])));
