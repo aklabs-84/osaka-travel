@@ -188,6 +188,10 @@ body.mapmode #ms{display:block}
 .pcard:not(.on) .t3,.pcard:not(.on) .chk{display:none}
 .madd:hover{filter:brightness(.95)}.madd:active{transform:scale(.97)}
 #ms.picking .madd{display:none}
+/* 지도만 보기: 지도와 '다시 보기' 버튼만 남김 */
+.mback{display:none;position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:8;background:var(--card);color:var(--tx);border-radius:14px;padding:0 14px;min-height:44px;font:inherit;font-weight:800;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+.mback:hover{background:var(--line)}
+#ms.clean>*:not(#map):not(.mback){display:none!important}#ms.clean .mback{display:block}
 .railw{position:absolute;left:0;right:0;bottom:12px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.railw>*{pointer-events:auto}.railw.shut .rail{display:none}
 .railtg{font:inherit;font-weight:800;font-size:14.5px;min-height:40px;padding:8px 16px;background:var(--card);color:var(--tx);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}.railtg:hover{border-color:var(--sea)}.railtg:active{transform:scale(.97)}
 .rail{width:100%;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 14px 6px;scrollbar-width:none}
@@ -587,7 +591,9 @@ nav.tabs button.on:after{transform:scaleX(1)}
     <button id="bRoute" aria-label="날짜별 동선 보기" aria-pressed="false">🧭<small>동선</small></button>
     <button id="bIn" aria-label="확대">＋</button>
     <button id="bOut" aria-label="축소">－</button>
+    <button id="bClean" aria-label="버튼·카드 숨기고 지도만 보기" onclick="cleanSet(1)">👁<small>지도만</small></button>
   </div>
+  <button class="mback" id="bBack" aria-label="버튼·카드 다시 보기" onclick="cleanSet(0)">↩ 다시 보기</button>
   <div class="cross"></div>
   <div class="pickbar"><button class="btn ln" style="background:var(--card)" onclick="pickNo()">취소</button><button class="btn" onclick="pickOk()">여기로 정하기</button></div>
   <div class="railw" id="railw"><button class="railtg" id="railtg" onclick="railTog()"></button><div class="rail" id="rail"></div></div>
@@ -1396,6 +1402,7 @@ function srchInit(){
  $('#msq').addEventListener('input',srchList);
  $('#msl').addEventListener('click',e=>{const b=e.target.closest('.si');if(!b)return;srchOpen(false);pick(+b.dataset.i)});
 }
+function cleanSet(on){$('#ms').classList.toggle('clean',!!on);if(on)$('#bBack').focus();else $('#bClean').focus()}
 function labSet(on,keep){OMap.setLabels(on);const b=$('#bLab');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(!keep)store.set('maplabels',on?1:0)}
 /* ---------- 가고 싶은 곳 후보 (⭐후보 버튼) ---------- */
 const WEMO={cafe:'☕',udon:'🥢',ramen:'🍜',food:'🍢',stat:'🖊',shop:'🛍',see:'✨',stay:'🏨'};
