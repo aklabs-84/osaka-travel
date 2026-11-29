@@ -82,6 +82,7 @@ h2.sec{font-family:var(--font-head);font-weight:400;font-size:22px;margin:22px 2
 .gmi .gmt>button:first-child{flex:1;min-width:0;text-align:left;font:inherit;font-size:17px;font-weight:800;color:var(--tx);background:none;border:0;padding:10px 0;cursor:pointer}
 .gmi .gmt>button:first-child i{font-style:normal;color:var(--sub);font-size:13px;margin-left:6px}
 .gmi .dtx{margin:0 0 10px}
+.mi{flex-wrap:wrap;row-gap:0}.mi>.dtx,.mi>.dted{flex:0 0 100%;min-width:0}.mi>.dtx{margin-top:10px;font-size:17px;line-height:1.7;padding:14px 16px}
 .dtx a{color:var(--sea2);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 :root[data-theme=dark] .dtx a{color:var(--sea)}
 .gmf{display:flex;flex-direction:column;gap:8px;padding:10px 0}
@@ -1153,7 +1154,7 @@ function routeGo(dk){rOpen=false;go(1);setTimeout(()=>{if(lOn)listSet(false);rou
 let mtEdit=null,mtOpen=false,mTab=store.get('mtab','op')==='dn'?'dn':'op',FOLD={m:!!store.get('mfold',0),t:!!store.get('tfold',0)};
 const myTodos=()=>Array.isArray(INFO.todos)?INFO.todos:[];
 function todoItem(t,mine){
- return `<div class="mi ${done.has(t.id)?'done':''}" id="${t.id}"><button class="box" onclick="chk('${t.id}')" aria-label="완료 체크" aria-pressed="${done.has(t.id)}">✓</button><div style="flex:1;min-width:0"><b>${esc(t.t)}</b>${t.w?`<span class="w">${t.w}</span>`:''}${t.g?`<button class="go" onclick="toGuide('${t.g}')">자세히 보기 →</button>`:''}${dtBlock('t',t.id,tnGet(t.id))}</div><div class="mx"><button onclick="dtStart('t','${t.id}')" aria-label="세부 내용 적기">📝</button>${mine?`<button onclick="mtStart('${t.id}')" aria-label="고치기">✎</button><button onclick="mtDel('${t.id}')" aria-label="지우기">✕</button>`:''}</div></div>`;
+ return `<div class="mi ${done.has(t.id)?'done':''}" id="${t.id}"><button class="box" onclick="chk('${t.id}')" aria-label="완료 체크" aria-pressed="${done.has(t.id)}">✓</button><div style="flex:1;min-width:0"><b>${esc(t.t)}</b>${t.w?`<span class="w">${t.w}</span>`:''}${t.g?`<button class="go" onclick="toGuide('${t.g}')">자세히 보기 →</button>`:''}${dtBlock('t',t.id,tnGet(t.id))}</div><div class="mx"><button onclick="dtStart('t','${t.id}')" aria-label="세부 내용 적기">📝</button>${mine?`<button onclick="mtStart('${t.id}')" aria-label="고치기">✎</button><button onclick="mtDel('${t.id}')" aria-label="지우기">✕</button>`:''}</div>${dtBody('t',t.id,tnGet(t.id))}</div>`;
 }
 function mustRender(){
  const d=DAYS[day];
@@ -1193,7 +1194,7 @@ function pkReset(){if(!confirm('체크를 모두 풀까요? (목록은 그대로
 function pkList(){
  const a=packList(),n=a.filter(m=>m[2]).length;
  $('#pkc').textContent=n+'/'+a.length+' 챙겼어요';
- $('#pkl').innerHTML=a.map(m=>`<div class="mi ${m[2]?'done':''}"><button class="box" onclick="pkTog('${m[0]}')" aria-label="챙김 체크" aria-pressed="${!!m[2]}">✓</button><div style="flex:1;min-width:0"><b>${esc(m[1])}</b>${dtBlock('p',m[0],m[3]||'')}</div><div class="mx"><button onclick="dtStart('p','${m[0]}')" aria-label="세부 내용 적기">📝</button><button onclick="pkDel('${m[0]}')" aria-label="지우기">🗑️</button></div></div>`).join('');
+ $('#pkl').innerHTML=a.map(m=>`<div class="mi ${m[2]?'done':''}"><button class="box" onclick="pkTog('${m[0]}')" aria-label="챙김 체크" aria-pressed="${!!m[2]}">✓</button><div style="flex:1;min-width:0"><b>${esc(m[1])}</b>${dtBlock('p',m[0],m[3]||'')}</div><div class="mx"><button onclick="dtStart('p','${m[0]}')" aria-label="세부 내용 적기">📝</button><button onclick="pkDel('${m[0]}')" aria-label="지우기">🗑️</button></div>${dtBody('p',m[0],m[3]||'')}</div>`).join('');
 }
 function pkHTML(){return `<h2 class="sec" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">🎒 짐 챙기기<small id="pkc" style="font-size:15px;color:var(--sub);font-weight:700"></small></h2><div class="must" id="pkl"></div><div class="mtadd"><input id="pki" maxlength="30" placeholder="예: 카메라" onkeydown="if(event.key==='Enter')pkAdd()" aria-label="챙길 물건"><button class="btn" onclick="pkAdd()">추가</button><button class="btn ln" onclick="pkReset()">체크 모두 풀기</button></div>`}
 function mtab(v){mTab=v;store.set('mtab',v);mustRender()}
@@ -1203,10 +1204,15 @@ const tnGet=id=>((tnList().find(m=>m[0]===id)||[])[1])||'';
 let dtOpen=new Set(),dtEd='';
 function dtBlock(k,id,tx){
  const key=k+':'+id;
- if(dtEd===key)return `<div class="dted"><textarea id="dti" maxlength="600" placeholder="${k==='p'?'예: 가방 앞주머니에 넣기, 복사본은 캐리어 안쪽':'예: 준비물, 시간, 주의할 점'}" aria-label="세부 내용">${esc(tx)}</textarea><div class="r"><button class="btn" onclick="dtSave('${k}','${id}')">저장</button><button class="btn ln" onclick="dtCancel('${k}')">취소</button></div></div>`;
- if(!tx)return '';
+ if(dtEd===key||!tx)return '';
  const o=dtOpen.has(key);
- return `<button class="dtg" onclick="dtTog('${k}','${id}')" aria-expanded="${o}">📝 ${o?'접기 ▴':'자세히 ▾'}</button>${o?`<div class="dtx">${linkify(tx)}</div>`:''}`;
+ return `<button class="dtg" onclick="dtTog('${k}','${id}')" aria-expanded="${o}">📝 ${o?'접기 ▴':'자세히 ▾'}</button>`;
+}
+/* 펼친 세부 내용·고치는 칸은 줄 아래에 화면 너비만큼 넓게 */
+function dtBody(k,id,tx){
+ const key=k+':'+id;
+ if(dtEd===key)return `<div class="dted"><textarea id="dti" maxlength="600" placeholder="${k==='p'?'예: 가방 앞주머니에 넣기, 복사본은 캐리어 안쪽':'예: 준비물, 시간, 주의할 점'}" aria-label="세부 내용">${esc(tx)}</textarea><div class="r"><button class="btn" onclick="dtSave('${k}','${id}')">저장</button><button class="btn ln" onclick="dtCancel('${k}')">취소</button></div></div>`;
+ return tx&&dtOpen.has(key)?`<div class="dtx">${linkify(tx)}</div>`:'';
 }
 const dtRe=k=>k==='p'?pkList():mustRender();
 function dtTog(k,id){const key=k+':'+id;dtOpen.has(key)?dtOpen.delete(key):dtOpen.add(key);dtRe(k)}
