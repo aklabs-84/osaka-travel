@@ -66,6 +66,24 @@ h2.sec{font-family:var(--font-head);font-weight:400;font-size:22px;margin:22px 2
 .dnh{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:12px 4px;font:inherit;font-weight:800;font-size:16px;background:transparent;color:var(--sub);border:0;border-top:1px solid var(--line);cursor:pointer;text-align:left}
 .dnh i{margin-left:auto;font-style:normal;transition:transform .2s}.dnh.open i{transform:rotate(180deg)}
 .mtadd{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.dtg{display:inline-block;margin-top:4px;font:inherit;font-size:14.5px;font-weight:800;color:var(--sea2);background:none;border:0;padding:4px 0;cursor:pointer}
+:root[data-theme=dark] .dtg{color:var(--sea)}
+.dtx{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:var(--tx)}
+.dted{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.dted textarea,.gmf input,.gmf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--tx)}
+.dted textarea,.gmf textarea{min-height:96px;resize:vertical}
+.dted .r,.gmf .r{display:flex;gap:8px;flex-wrap:wrap}
+.gm{margin-bottom:22px}
+.gm .gmh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 2px 8px}
+.gm .gmh h2{margin:0}
+.gmi{border-bottom:1px solid var(--line);padding:4px 0}
+.gmi:last-child{border-bottom:0}
+.gmi .gmt{display:flex;align-items:center;gap:8px}
+.gmi .gmt>button:first-child{flex:1;min-width:0;text-align:left;font:inherit;font-size:17px;font-weight:800;color:var(--tx);background:none;border:0;padding:10px 0;cursor:pointer}
+.gmi .gmt>button:first-child i{font-style:normal;color:var(--sub);font-size:13px;margin-left:6px}
+.gmi .dtx{margin:0 0 10px}
+.gmf{display:flex;flex-direction:column;gap:8px;padding:10px 0}
+.gme{color:var(--sub);font-size:15px;padding:12px 2px}
 .mtadd input{flex:1 1 180px;min-height:46px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--tx)}
 .nudge{display:block;width:100%;margin-top:16px;background:var(--sun);color:var(--sunt);border-radius:16px;padding:14px 16px;font-weight:800;box-shadow:0 4px 0 var(--sunt);min-height:60px}
 .nudge small{display:block;font-weight:600;font-size:14.5px}
@@ -484,6 +502,7 @@ nav.tabs button.on:after{transform:scaleX(1)}
 </section>
 
 <section class="pane" id="p2">
+  <div id="gmemo" class="gm"></div>
   <h2 class="sec" style="margin-top:4px">따라하기 가이드</h2>
   <p style="font-size:15px;color:var(--sub);margin:-4px 2px 10px">누르면 순서대로 자세히 알려 줘요. “확인 필요” 표시는 출발 전에 한 번 더 봐요.</p>
   <div id="guide"></div>
@@ -1121,7 +1140,7 @@ function routeGo(dk){rOpen=false;go(1);setTimeout(()=>{if(lOn)listSet(false);rou
 let mtEdit=null,mtOpen=false,mTab=store.get('mtab','op')==='dn'?'dn':'op',FOLD={m:!!store.get('mfold',0),t:!!store.get('tfold',0)};
 const myTodos=()=>Array.isArray(INFO.todos)?INFO.todos:[];
 function todoItem(t,mine){
- return `<div class="mi ${done.has(t.id)?'done':''}" id="${t.id}"><button class="box" onclick="chk('${t.id}')" aria-label="완료 체크" aria-pressed="${done.has(t.id)}">✓</button><div style="flex:1;min-width:0"><b>${esc(t.t)}</b>${t.w?`<span class="w">${t.w}</span>`:''}${t.g?`<button class="go" onclick="toGuide('${t.g}')">자세히 보기 →</button>`:''}</div>${mine?`<div class="mx"><button onclick="mtStart('${t.id}')" aria-label="고치기">✎</button><button onclick="mtDel('${t.id}')" aria-label="지우기">✕</button></div>`:''}</div>`;
+ return `<div class="mi ${done.has(t.id)?'done':''}" id="${t.id}"><button class="box" onclick="chk('${t.id}')" aria-label="완료 체크" aria-pressed="${done.has(t.id)}">✓</button><div style="flex:1;min-width:0"><b>${esc(t.t)}</b>${t.w?`<span class="w">${t.w}</span>`:''}${t.g?`<button class="go" onclick="toGuide('${t.g}')">자세히 보기 →</button>`:''}${dtBlock('t',t.id,tnGet(t.id))}</div><div class="mx"><button onclick="dtStart('t','${t.id}')" aria-label="세부 내용 적기">📝</button>${mine?`<button onclick="mtStart('${t.id}')" aria-label="고치기">✎</button><button onclick="mtDel('${t.id}')" aria-label="지우기">✕</button>`:''}</div></div>`;
 }
 function mustRender(){
  const d=DAYS[day];
@@ -1154,17 +1173,60 @@ function visit(id,v){const p=PLACES.find(x=>x.id===id);if(!p)return;p.v=v?1:0;sa
 const PACK0=['여권(유효기간 확인)','항공권·e티켓 캡처','비지트 재팬 QR 캡처','엔화 현금','해외 결제되는 카드','휴대폰·충전기','보조배터리 (기내에 들고 타요)','일본용 플러그(돼지코)','인터넷(eSIM·유심·와이파이)','두꺼운 외투 (12월 오사카는 5~12도)','장갑·목도리','편한 신발','우산','상비약·밴드','양말·속옷 여벌','에코백 (쇼핑용)'];
 const packList=()=>Array.isArray(INFO.pack)?INFO.pack:PACK0.map((t,i)=>['k'+i,t,0]);
 function packSave(a){INFO.pack=a;store.set('info',INFO);pkList()}
-function pkTog(id){packSave(packList().map(m=>m[0]===id?[m[0],m[1],m[2]?0:1]:m))}
+function pkTog(id){packSave(packList().map(m=>{if(m[0]!==id)return m;const r=m.slice();r[2]=m[2]?0:1;return r}))}
 function pkDel(id){ask('이 물건을 목록에서 지울까요?',()=>packSave(packList().filter(m=>m[0]!==id)))}
 function pkAdd(){const i=$('#pki'),v=(i.value||'').trim().slice(0,30);if(!v){gtoast('챙길 물건을 적어 주세요');return}const a=packList().slice();if(a.length>=80){gtoast('80개까지 넣을 수 있어요');return}a.push(['p'+Date.now(),v,0]);i.value='';packSave(a);i.focus()}
-function pkReset(){if(!confirm('체크를 모두 풀까요? (목록은 그대로예요)'))return;packSave(packList().map(m=>[m[0],m[1],0]))}
+function pkReset(){if(!confirm('체크를 모두 풀까요? (목록은 그대로예요)'))return;packSave(packList().map(m=>{const r=m.slice();r[2]=0;return r}))}
 function pkList(){
  const a=packList(),n=a.filter(m=>m[2]).length;
  $('#pkc').textContent=n+'/'+a.length+' 챙겼어요';
- $('#pkl').innerHTML=a.map(m=>`<div class="mi ${m[2]?'done':''}"><button class="box" onclick="pkTog('${m[0]}')" aria-label="챙김 체크" aria-pressed="${!!m[2]}">✓</button><div style="flex:1;min-width:0"><b>${esc(m[1])}</b></div><div class="mx"><button onclick="pkDel('${m[0]}')" aria-label="지우기">🗑️</button></div></div>`).join('');
+ $('#pkl').innerHTML=a.map(m=>`<div class="mi ${m[2]?'done':''}"><button class="box" onclick="pkTog('${m[0]}')" aria-label="챙김 체크" aria-pressed="${!!m[2]}">✓</button><div style="flex:1;min-width:0"><b>${esc(m[1])}</b>${dtBlock('p',m[0],m[3]||'')}</div><div class="mx"><button onclick="dtStart('p','${m[0]}')" aria-label="세부 내용 적기">📝</button><button onclick="pkDel('${m[0]}')" aria-label="지우기">🗑️</button></div></div>`).join('');
 }
 function pkHTML(){return `<h2 class="sec" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">🎒 짐 챙기기<small id="pkc" style="font-size:15px;color:var(--sub);font-weight:700"></small></h2><div class="must" id="pkl"></div><div class="mtadd"><input id="pki" maxlength="30" placeholder="예: 카메라" onkeydown="if(event.key==='Enter')pkAdd()" aria-label="챙길 물건"><button class="btn" onclick="pkAdd()">추가</button><button class="btn ln" onclick="pkReset()">체크 모두 풀기</button></div>`}
 function mtab(v){mTab=v;store.set('mtab',v);mustRender()}
+/* 세부 내용: 짐은 INFO.pack 줄의 4번째 칸, 할 일(기본·내 것 모두)은 INFO.tnote=[[할일아이디,글],…]. 둘 다 한 줄씩 같이 쓰기로 동기화 */
+const tnList=()=>Array.isArray(INFO.tnote)?INFO.tnote:[];
+const tnGet=id=>((tnList().find(m=>m[0]===id)||[])[1])||'';
+let dtOpen=new Set(),dtEd='';
+function dtBlock(k,id,tx){
+ const key=k+':'+id;
+ if(dtEd===key)return `<div class="dted"><textarea id="dti" maxlength="600" placeholder="${k==='p'?'예: 가방 앞주머니에 넣기, 복사본은 캐리어 안쪽':'예: 준비물, 시간, 주의할 점'}" aria-label="세부 내용">${esc(tx)}</textarea><div class="r"><button class="btn" onclick="dtSave('${k}','${id}')">저장</button><button class="btn ln" onclick="dtCancel('${k}')">취소</button></div></div>`;
+ if(!tx)return '';
+ const o=dtOpen.has(key);
+ return `<button class="dtg" onclick="dtTog('${k}','${id}')" aria-expanded="${o}">📝 ${o?'접기 ▴':'자세히 ▾'}</button>${o?`<div class="dtx">${esc(tx)}</div>`:''}`;
+}
+const dtRe=k=>k==='p'?pkList():mustRender();
+function dtTog(k,id){const key=k+':'+id;dtOpen.has(key)?dtOpen.delete(key):dtOpen.add(key);dtRe(k)}
+function dtStart(k,id){const pk=dtEd.split(':')[0];dtEd=k+':'+id;if(pk&&pk!==k)dtRe(pk);dtRe(k);const t=$('#dti');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+function dtCancel(k){dtEd='';dtRe(k)}
+function dtSave(k,id){
+ const v=($('#dti').value||'').trim().slice(0,600);
+ if(k==='p')INFO.pack=packList().map(m=>{if(m[0]!==id)return m;const r=[m[0],m[1],m[2]];if(v)r.push(v);return r});
+ else{const a=tnList().filter(m=>m[0]!==id);if(v)a.push([id,v]);INFO.tnote=a}
+ store.set('info',INFO);dtEd='';if(v)dtOpen.add(k+':'+id);dtRe(k);gtoast(v?'세부 내용을 저장했어요':'세부 내용을 지웠어요');
+}
+/* 가이드 › 내 메모: INFO.memos=[[아이디,제목,내용],…] (같이 쓰기로 한 줄씩 동기화) */
+const gmList=()=>Array.isArray(INFO.memos)?INFO.memos:[];
+let gmOpen=new Set(),gmEd=null;
+function gmForm(m){return `<div class="gmf"><input id="gmt" maxlength="40" placeholder="제목 (예: 숙소 문 비밀번호)" value="${esc(m?m[1]:'')}" aria-label="메모 제목"><textarea id="gmb" maxlength="1500" placeholder="기억해야 할 내용을 적어요" aria-label="메모 내용">${esc(m?m[2]:'')}</textarea><div class="r"><button class="btn" onclick="gmSave()">저장</button><button class="btn ln" onclick="gmEd=null;gmRender()">취소</button></div></div>`}
+function gmRender(){
+ const e=$('#gmemo');if(!e)return;const a=gmList();
+ const body=a.map(m=>gmEd===m[0]?`<div class="gmi">${gmForm(m)}</div>`:`<div class="gmi"><div class="gmt"><button onclick="gmTog('${m[0]}')" aria-expanded="${gmOpen.has(m[0])}">📌 ${esc(m[1])}<i>${gmOpen.has(m[0])?'▴':'▾'}</i></button><div class="mi" style="width:auto;border:0;padding:0"><div class="mx"><button onclick="gmStart('${m[0]}')" aria-label="고치기">✎</button><button onclick="gmDel('${m[0]}')" aria-label="지우기">✕</button></div></div></div>${gmOpen.has(m[0])?`<div class="dtx">${esc(m[2]||'(내용 없음)')}</div>`:''}</div>`).join('');
+ const add=gmEd==='new'?gmForm(null):'';
+ e.innerHTML=`<div class="gmh"><h2 class="sec">📌 내 메모</h2>${gmEd==='new'?'':`<button class="btn" onclick="gmStart('new')">＋ 메모 쓰기</button>`}</div><div class="must">${body||(add?'':'<p class="gme">꼭 기억해야 할 것을 적어 두면 여기서 바로 볼 수 있어요. 같이 쓰는 폰에도 보여요.</p>')}${add}</div>`;
+ if(gmEd){const t=$('#gmt');if(t&&document.activeElement!==t&&!$('#gmb').value)t.focus()}
+}
+function gmTog(id){gmOpen.has(id)?gmOpen.delete(id):gmOpen.add(id);gmRender()}
+function gmStart(id){gmEd=id;gmRender();const t=$('#gmt');if(t)t.focus()}
+function gmSave(){
+ const t=($('#gmt').value||'').trim().slice(0,40),b=($('#gmb').value||'').trim().slice(0,1500);
+ if(!t){gtoast('제목을 적어 주세요');return}
+ let a=gmList().slice();
+ if(gmEd==='new'){if(a.length>=50){gtoast('메모는 50개까지 넣을 수 있어요');return}const id='g'+Date.now();a.unshift([id,t,b]);gmOpen.add(id)}
+ else a=a.map(m=>m[0]===gmEd?[m[0],t,b]:m);
+ INFO.memos=a;store.set('info',INFO);gmEd=null;gmRender();gtoast('메모를 저장했어요');
+}
+function gmDel(id){ask('이 메모를 지울까요? 같이 쓰는 폰에서도 지워져요.',()=>{INFO.memos=gmList().filter(m=>m[0]!==id);store.set('info',INFO);gmRender()})}
 function foldBtn(k,lab){const b=$('#'+k+'f');b.className='fold'+(FOLD[k]?' shut':'');b.setAttribute('aria-expanded',!FOLD[k]);b.innerHTML=(FOLD[k]?lab+' 펼치기':'접기')+'<i>▲</i>'}
 function foldTog(k){FOLD[k]=!FOLD[k];store.set(k==='m'?'mfold':'tfold',FOLD[k]?1:0);render()}
 function mtStart(id){mtEdit=id||null;mtOpen=true;mustRender()}
@@ -1178,7 +1240,7 @@ function mtSave(){
  INFO.todos=a;store.set('info',INFO);mtOpen=false;mtEdit=null;mustRender();gtoast('저장했어요');
 }
 function mtDel(id){ask('이 할 일을 지울까요?',()=>{
- INFO.todos=myTodos().filter(m=>m[0]!==id);done.delete(id);store.set('done',[...done]);store.set('info',INFO);mustRender();
+ INFO.todos=myTodos().filter(m=>m[0]!==id);INFO.tnote=tnList().filter(m=>m[0]!==id);done.delete(id);store.set('done',[...done]);store.set('info',INFO);mustRender();
 })}
 let tdSec=null,tdDay=-1;
 function tdGo(k){tdSec=k||null;render();window.scrollTo(0,0)}
@@ -2340,7 +2402,7 @@ function importAll(f){
 const SYNC_KEYS=['places','info','done','spent'],SYNC_PRIVATE=['pEn','pExp','emerg'];
 /* 짐·내 할 일 목록은 통째로 보내면 두 사람이 동시에 고칠 때 한쪽이 지워져서, 한 줄씩 따로 맞춘다.
    서버 칸(inf)은 그대로 쓰고 이름표만 'pack#아이디', 'todos#아이디'로 나눈다 */
-const SYNC_LISTS=['pack','todos'],SYNC_CATS=['pl','sp','dn','inf'];
+const SYNC_LISTS=['pack','todos','tnote','memos'],SYNC_CATS=['pl','sp','dn','inf'];
 let syncing=false,syncUiOn=false,syncAgain=false,syncApplying=false,syncTimer=null,syncMsg='';
 const syncCfg=()=>store.get('sync',{url:'',code:'',on:false,last:0});
 function syncCur(){
@@ -2389,7 +2451,7 @@ function syncApply(D){
   });
   Object.keys(INFO).forEach(k=>{if(k.includes('#'))delete INFO[k]});
   if(JSON.stringify(INFO.wish||null)!==wb){wishLoad();try{wishClose()}catch(e){}}
-  kindsRebuild();vwHTML();
+  kindsRebuild();vwHTML();try{gmRender()}catch(e){}
   store.set('places',PLACES);store.set('spent',spent);store.set('done',[...done]);store.set('info',INFO);
   store.set('syncbase',D);
  }finally{syncApplying=false}
@@ -2805,7 +2867,7 @@ document.querySelectorAll('.ft').forEach(e=>e.innerHTML=FOOT);
 function applyTheme(d){const r=document.documentElement;if(d)r.dataset.theme='dark';else delete r.dataset.theme;$('#mode').textContent=d?'밝게':'어둡게';store.set('theme',d?'dark':'')}
 $('#mode').onclick=()=>applyTheme(document.documentElement.dataset.theme!=='dark');
 applyTheme(store.get('theme','')==='dark');
-$('#guide').innerHTML=guideHTML();vwHTML();infoHTML();offCard();netBar();dd();days();render();exkHTML();money();
+$('#guide').innerHTML=guideHTML();gmRender();vwHTML();infoHTML();offCard();netBar();dd();days();render();exkHTML();money();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
