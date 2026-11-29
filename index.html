@@ -82,6 +82,8 @@ h2.sec{font-family:var(--font-head);font-weight:400;font-size:22px;margin:22px 2
 .gmi .gmt>button:first-child{flex:1;min-width:0;text-align:left;font:inherit;font-size:17px;font-weight:800;color:var(--tx);background:none;border:0;padding:10px 0;cursor:pointer}
 .gmi .gmt>button:first-child i{font-style:normal;color:var(--sub);font-size:13px;margin-left:6px}
 .gmi .dtx{margin:0 0 10px}
+.dtx a{color:var(--sea2);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+:root[data-theme=dark] .dtx a{color:var(--sea)}
 .gmf{display:flex;flex-direction:column;gap:8px;padding:10px 0}
 .gme{color:var(--sub);font-size:15px;padding:12px 2px}
 .mtadd input{flex:1 1 180px;min-height:46px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--tx)}
@@ -913,6 +915,8 @@ const GUIDE=[
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 글 속 인터넷 주소만 누르는 링크로 (먼저 글자를 안전하게 바꾼 뒤 주소만 감쌈)
+const linkify=t=>esc(t).replace(/(?:https?:\/\/|www\.)[^\s<]+/gi,u=>{let tail='';const m=/(?:[.,!?;:)\]]|&#39;|&quot;)+$/.exec(u);if(m){tail=m[0];u=u.slice(0,-tail.length)}if(!u.includes('.'))return u+tail;const h=/^www\./i.test(u)?'https://'+u:u;return `<a href="${h}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${u}</a>${tail}`});
 const fixUrl=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
 let askFn=null;
 function ask(msg,fn,ok){$('#askmsg').textContent=msg;$('#askok').textContent=ok||'지우기';askFn=fn;$('#askbg').classList.add('on')}
@@ -1193,7 +1197,7 @@ function dtBlock(k,id,tx){
  if(dtEd===key)return `<div class="dted"><textarea id="dti" maxlength="600" placeholder="${k==='p'?'예: 가방 앞주머니에 넣기, 복사본은 캐리어 안쪽':'예: 준비물, 시간, 주의할 점'}" aria-label="세부 내용">${esc(tx)}</textarea><div class="r"><button class="btn" onclick="dtSave('${k}','${id}')">저장</button><button class="btn ln" onclick="dtCancel('${k}')">취소</button></div></div>`;
  if(!tx)return '';
  const o=dtOpen.has(key);
- return `<button class="dtg" onclick="dtTog('${k}','${id}')" aria-expanded="${o}">📝 ${o?'접기 ▴':'자세히 ▾'}</button>${o?`<div class="dtx">${esc(tx)}</div>`:''}`;
+ return `<button class="dtg" onclick="dtTog('${k}','${id}')" aria-expanded="${o}">📝 ${o?'접기 ▴':'자세히 ▾'}</button>${o?`<div class="dtx">${linkify(tx)}</div>`:''}`;
 }
 const dtRe=k=>k==='p'?pkList():mustRender();
 function dtTog(k,id){const key=k+':'+id;dtOpen.has(key)?dtOpen.delete(key):dtOpen.add(key);dtRe(k)}
@@ -1211,7 +1215,7 @@ let gmOpen=new Set(),gmEd=null;
 function gmForm(m){return `<div class="gmf"><input id="gmt" maxlength="40" placeholder="제목 (예: 숙소 문 비밀번호)" value="${esc(m?m[1]:'')}" aria-label="메모 제목"><textarea id="gmb" maxlength="1500" placeholder="기억해야 할 내용을 적어요" aria-label="메모 내용">${esc(m?m[2]:'')}</textarea><div class="r"><button class="btn" onclick="gmSave()">저장</button><button class="btn ln" onclick="gmEd=null;gmRender()">취소</button></div></div>`}
 function gmRender(){
  const e=$('#gmemo');if(!e)return;const a=gmList();
- const body=a.map(m=>gmEd===m[0]?`<div class="gmi">${gmForm(m)}</div>`:`<div class="gmi"><div class="gmt"><button onclick="gmTog('${m[0]}')" aria-expanded="${gmOpen.has(m[0])}">📌 ${esc(m[1])}<i>${gmOpen.has(m[0])?'▴':'▾'}</i></button><div class="mi" style="width:auto;border:0;padding:0"><div class="mx"><button onclick="gmStart('${m[0]}')" aria-label="고치기">✎</button><button onclick="gmDel('${m[0]}')" aria-label="지우기">✕</button></div></div></div>${gmOpen.has(m[0])?`<div class="dtx">${esc(m[2]||'(내용 없음)')}</div>`:''}</div>`).join('');
+ const body=a.map(m=>gmEd===m[0]?`<div class="gmi">${gmForm(m)}</div>`:`<div class="gmi"><div class="gmt"><button onclick="gmTog('${m[0]}')" aria-expanded="${gmOpen.has(m[0])}">📌 ${esc(m[1])}<i>${gmOpen.has(m[0])?'▴':'▾'}</i></button><div class="mi" style="width:auto;border:0;padding:0"><div class="mx"><button onclick="gmStart('${m[0]}')" aria-label="고치기">✎</button><button onclick="gmDel('${m[0]}')" aria-label="지우기">✕</button></div></div></div>${gmOpen.has(m[0])?`<div class="dtx">${m[2]?linkify(m[2]):'(내용 없음)'}</div>`:''}</div>`).join('');
  const add=gmEd==='new'?gmForm(null):'';
  e.innerHTML=`<div class="gmh"><h2 class="sec">📌 내 메모</h2>${gmEd==='new'?'':`<button class="btn" onclick="gmStart('new')">＋ 메모 쓰기</button>`}</div><div class="must">${body||(add?'':'<p class="gme">꼭 기억해야 할 것을 적어 두면 여기서 바로 볼 수 있어요. 같이 쓰는 폰에도 보여요.</p>')}${add}</div>`;
  if(gmEd){const t=$('#gmt');if(t&&document.activeElement!==t&&!$('#gmb').value)t.focus()}
