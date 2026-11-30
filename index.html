@@ -1996,7 +1996,7 @@ function recOv(){
  });
  const tot=spent.reduce((a,b)=>a+b.y,0);
  const cats=EXK.map(k=>[k,spent.filter(e=>e.c===k[0]).reduce((a,b)=>a+b.y,0)]).filter(c=>c[1]);
- const body=days.length?`<div class="phr"><b>종류별 합계 · 전체 ¥${tot.toLocaleString()}</b><div class="rcs">${cats.map(([k,v])=>`<span>${k[1]} ${k[2]} <b>¥${v.toLocaleString()}</b></span>`).join('')}</div></div>`+days.map(d=>`<div class="phr"><b>${esc(d.k)} <span style="float:right">¥${d.sum.toLocaleString()}</span></b>${d.st.sort((a,b)=>b.sum-a.sum).map(x=>`<details class="rcd"><summary class="rcl"><span>${esc(x.nm)}${x.n>1?' <small>('+x.n+'건) ▾</small>':' <small>▾</small>'}${x.shop&&x.sum>=5000?' <em>면세 기준 넘음 ✓</em>':''}</span><b>¥${x.sum.toLocaleString()}</b></summary>${x.it.map(i=>`<div class="rci"><span>${esc(i.n)}</span><b>¥${i.y.toLocaleString()}</b></div>`).join('')}</details>`).join('')}</div>`).join('')+'<p class="hint">면세 표시는 “쇼핑으로 적은 한 가게의 하루 합계가 ¥5,000 이상”일 때 붙어요. 실제 가능 여부는 가게에서 꼭 확인하세요. 영수증 종이는 면세 때 필요할 수 있으니 버리지 마세요.</p>':'<div class="phr">아직 기록이 없어요. 영수증을 찍거나 금액을 적으면 여기에 모여요.</div>';
+ const body=days.length?`<div class="phr"><b>종류별 합계 · 전체 ¥${tot.toLocaleString()}</b><div class="rcs">${cats.map(([k,v])=>`<span>${k[1]} ${k[2]} <b>¥${v.toLocaleString()}</b></span>`).join('')}</div></div>`+days.map(d=>`<div class="phr"><b>${esc(d.k)} <span style="float:right">¥${d.sum.toLocaleString()}</span></b>${d.st.sort((a,b)=>b.sum-a.sum).map(x=>`<details class="rcd"><summary class="rcl"><span>${esc(x.nm)}${x.n>1?' <small>('+x.n+'건) ▾</small>':' <small>▾</small>'}${x.shop&&x.sum>=5000?' <em>면세 기준 넘음 ✓</em>':''}</span><b>¥${x.sum.toLocaleString()}</b></summary>${x.it.map(i=>`<div class="rci"><span>${esc(i.n)}</span><b>¥${i.y.toLocaleString()}</b></div>`).join('')}</details>`).join('')}</div>`).join('')+'<p class="hint">면세 표시는 “쇼핑으로 적은 한 가게의 하루 합계가 ¥5,000 이상”일 때 붙어요. 실제 가능 여부는 가게에서 꼭 확인하세요. 영수증 종이는 면세 때 필요할 수 있으니 버리지 마세요.</p><button class="btn ln big" style="margin-top:12px" onclick="recXlsx()">📥 엑셀로 저장 (.xlsx)</button>':'<div class="phr">아직 기록이 없어요. 영수증을 찍거나 금액을 적으면 여기에 모여요.</div>';
  openOv(`<div class="ph2"><b>🧾 영수증 모아보기</b><button class="x" onclick="closeOv()" aria-label="닫기">✕</button></div>${body}`);
 }
 function taxOv(){
@@ -2764,10 +2764,10 @@ function xlsxSheet(sh){
  sh.rows.forEach((row,ri)=>{const r=ri+3;x+=`<row r="${r}">${row.map((v,i)=>cs(r,i,v,typeof v==='number'?4:3)).join('')}</row>`});
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${sh.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${x}</sheetData></worksheet>`;
 }
-function xlsxBuild(rep){
+function xlsxBuild(rep,custom){
  const num=(a,i)=>a.map(r=>r.map((v,j)=>j===i&&v!==''&&!isNaN(+v)?+v:v));
- const n=rep.ex.length,end=n+2;
- const shs=[
+ const n=custom?0:rep.ex.length,end=n+2;
+ const shs=custom||[
   {name:'일정',title:'📅 '+rep.title+' — 일정',head:['날짜','시간','장소','종류','메모','링크','누가'],rows:rep.plan,w:[12,10,30,10,36,30,8]},
   {name:'장소',title:'📍 가고 싶은 곳 · 장소 목록',head:['장소','종류','날짜','시간','메모','링크','누가'],rows:rep.places,w:[30,10,12,10,36,30,8]},
   {name:'경비',title:'💴 여행 경비',head:['날짜','분류','내용','금액(¥)'],rows:rep.ex.concat([['','','합계(¥)',n?{f:'SUM(D3:D'+end+')'}:0],['','','환율 (¥100 = ?원)',rep.rate],['','','합계(원 환산)',{f:'D'+(end+1)+'*D'+(end+2)+'/100'}]]),w:[12,14,36,16]},
@@ -2785,6 +2785,35 @@ function xlsxBuild(rep){
  ];
  shs.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,xlsxSheet(s)]));
  return zipStore(files);
+}
+/* 영수증 모아보기를 엑셀로: 품목 전체 + 가게별 합계 */
+function recXlsx(){
+ if(!spent.length){gtoast('아직 기록이 없어요');return}
+ try{
+  const dd=t=>{if(!t)return '날짜 없음';const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
+  const cn=c=>(EXK.find(x=>x[0]===c)||EXK[4])[2];
+  const asc=spent.slice().sort((a,b)=>(a.t||0)-(b.t||0));
+  const items=asc.map(e=>{const p=(e.n||'기타').split(' · ');return [dd(e.t),p.length>1?p[0].trim():'',(p.length>1?p.slice(1).join(' · '):(e.n||'기타')).trim()||'기타',cn(e.c),e.y]});
+  const n=items.length,end=n+2,rate=Math.round(INFO.rate*100);
+  const cats=EXK.map(k=>k[2]);
+  const rows1=items.concat([['','','','합계(¥)',{f:'SUM(E3:E'+end+')'}],['','','','환율 (¥100 = ?원)',rate],['','','','합계(원 환산)',{f:'E'+(end+1)+'*E'+(end+2)+'/100'}]],cats.map(c=>['','','','종류별 · '+c,{f:'SUMIF(D3:D'+end+',"'+c+'",E3:E'+end+')'}]));
+  const days=[];
+  asc.forEach(e=>{
+   const k=dd(e.t),nm=(e.n||'기타').split(' · ')[0].trim()||'기타';
+   let d=days.find(x=>x.k===k);if(!d){d={k,st:[]};days.push(d)}
+   let st=d.st.find(x=>x.nm===nm);if(!st){st={nm,sum:0,n:0,shop:0};d.st.push(st)}
+   st.sum+=e.y;st.n++;if(e.c==='shop')st.shop=1;
+  });
+  const rows2=[];days.forEach(d=>d.st.forEach(x=>rows2.push([d.k,x.nm,x.n,x.sum,x.shop&&x.sum>=5000?'✓':''])));
+  const shs=[
+   {name:'품목 전체',title:'🧾 영수증 · 품목 전체',head:['날짜','가게','품목','분류','금액(¥)'],rows:rows1,w:[12,26,30,12,14]},
+   {name:'가게별 합계',title:'🏪 영수증 · 가게별 합계 (면세 ✓ = 쇼핑 하루 합계 ¥5,000 이상)',head:['날짜','가게','건수','합계(¥)','면세 기준'],rows:rows2,w:[12,30,8,14,12]}
+  ];
+  const b=xlsxBuild(null,shs),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='오사카여행_영수증_'+ymd+'.xlsx';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  gtoast('엑셀 파일을 저장했어요');
+ }catch(e){gtoast('파일을 만들지 못했어요')}
 }
 function xlsxSave(){
  try{
