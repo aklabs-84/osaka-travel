@@ -437,6 +437,8 @@ textarea{resize:vertical;line-height:1.5}
 .rcl em{font-style:normal;font-size:13px;font-weight:800;color:var(--ok);display:block}
 .rcl small{color:var(--sub)}
 .rcd summary{list-style:none;cursor:pointer}.rcd summary::-webkit-details-marker{display:none}
+.rce{border:0;background:none;font-size:15px;padding:0 0 0 6px;cursor:pointer}
+.rcf{display:flex;gap:6px;padding:6px 0 8px 12px}.rcf input{flex:1;min-width:0;font-size:16px;padding:6px 8px}.rcf select{font-size:16px;padding:6px}.rcf .btn{padding:6px 14px;font-size:15px}
 .rci{display:flex;justify-content:space-between;gap:10px;padding:6px 0 6px 12px;font-size:15px;color:var(--sub);border-top:1px dashed var(--line)}
 .phr{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 0 var(--line)}
 .phr .jp{font-size:28px;font-weight:800;line-height:1.35}
@@ -1984,19 +1986,27 @@ function say(k){  /* 진짜 사람 같은 녹음 파일(audio/p0-f.mp3 …)을 �
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 function openOv(h){$('#ovin').innerHTML=h;$('#ov').classList.add('on');$('#ov').scrollTop=0}
 function closeOv(){$('#ov').classList.remove('on')}
+function recEdit(i){const f=$('#rcf'+i);if(f)f.hidden=!f.hidden}
+function recEditSave(i){
+ const f=$('#rcf'+i),v=Math.round(+f.querySelector('input').value),u=f.querySelector('select').value;
+ if(!v||v<=0){gtoast('금액을 숫자로 넣어 주세요');return}
+ const y=u==='w'?Math.round(v/INFO.rate):v;
+ if(!spent[i])return;
+ spent[i].y=y;saveEx();recOv();gtoast(u==='w'?v.toLocaleString()+'원 → ¥'+y.toLocaleString()+'로 고쳤어요':'¥'+y.toLocaleString()+'로 고쳤어요');
+}
 function recOv(){
  const dk=t=>t?new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'}):'날짜 없음';
  const days=[];
- spent.slice().sort((a,b)=>(b.t||0)-(a.t||0)).forEach(e=>{
+ spent.map((e,i)=>[e,i]).sort((a,b)=>(b[0].t||0)-(a[0].t||0)).forEach(([e,ei])=>{
   const k=dk(e.t);let d=days.find(x=>x.k===k);if(!d){d={k,sum:0,st:[]};days.push(d)}
   const nm=(e.n||'기타').split(' · ')[0].trim()||'기타';
   let st=d.st.find(x=>x.nm===nm);if(!st){st={nm,sum:0,n:0,shop:0,c:e.c,it:[]};d.st.push(st)}
-  const ip=(e.n||'기타').split(' · ');st.it.push({n:(ip.length>1?ip.slice(1).join(' · '):(e.n||'기타')).trim()||'기타',y:e.y,c:e.c});
+  const ip=(e.n||'기타').split(' · ');st.it.push({n:(ip.length>1?ip.slice(1).join(' · '):(e.n||'기타')).trim()||'기타',y:e.y,c:e.c,i:ei});
   st.sum+=e.y;st.n++;if(e.c==='shop')st.shop=1;d.sum+=e.y;
  });
  const tot=spent.reduce((a,b)=>a+b.y,0);
  const cats=EXK.map(k=>[k,spent.filter(e=>e.c===k[0]).reduce((a,b)=>a+b.y,0)]).filter(c=>c[1]);
- const body=days.length?`<div class="phr"><b>종류별 합계 · 전체 ¥${tot.toLocaleString()}</b><div class="rcs">${cats.map(([k,v])=>`<span>${k[1]} ${k[2]} <b>¥${v.toLocaleString()}</b></span>`).join('')}</div></div>`+days.map(d=>`<div class="phr"><b>${esc(d.k)} <span style="float:right">¥${d.sum.toLocaleString()}</span></b>${d.st.sort((a,b)=>b.sum-a.sum).map(x=>`<details class="rcd"><summary class="rcl"><span>${esc(x.nm)}${x.n>1?' <small>('+x.n+'건) ▾</small>':' <small>▾</small>'}${x.shop&&x.sum>=5000?' <em>면세 기준 넘음 ✓</em>':''}</span><b>¥${x.sum.toLocaleString()}</b></summary>${x.it.map(i=>`<div class="rci"><span>${esc(i.n)}</span><b>¥${i.y.toLocaleString()}</b></div>`).join('')}</details>`).join('')}</div>`).join('')+'<p class="hint">면세 표시는 “쇼핑으로 적은 한 가게의 하루 합계가 ¥5,000 이상”일 때 붙어요. 실제 가능 여부는 가게에서 꼭 확인하세요. 영수증 종이는 면세 때 필요할 수 있으니 버리지 마세요.</p><button class="btn ln big" style="margin-top:12px" onclick="recXlsx()">📥 엑셀로 저장 (.xlsx)</button>':'<div class="phr">아직 기록이 없어요. 영수증을 찍거나 금액을 적으면 여기에 모여요.</div>';
+ const body=days.length?`<div class="phr"><b>종류별 합계 · 전체 ¥${tot.toLocaleString()}</b><div class="rcs">${cats.map(([k,v])=>`<span>${k[1]} ${k[2]} <b>¥${v.toLocaleString()}</b></span>`).join('')}</div></div>`+days.map(d=>`<div class="phr"><b>${esc(d.k)} <span style="float:right">¥${d.sum.toLocaleString()}</span></b>${d.st.sort((a,b)=>b.sum-a.sum).map(x=>`<details class="rcd"><summary class="rcl"><span>${esc(x.nm)}${x.n>1?' <small>('+x.n+'건) ▾</small>':' <small>▾</small>'}${x.shop&&x.sum>=5000?' <em>면세 기준 넘음 ✓</em>':''}</span><b>¥${x.sum.toLocaleString()}</b></summary>${x.it.map(i=>`<div class="rci"><span>${esc(i.n)}</span><b>¥${i.y.toLocaleString()} <button class="rce" onclick="recEdit(${i.i})" aria-label="금액 고치기">✏️</button></b></div><div class="rcf" id="rcf${i.i}" hidden><input type="number" inputmode="numeric" value="${i.y}" aria-label="금액"><select aria-label="단위"><option value="y">엔 ¥</option><option value="w">원 ₩</option></select><button class="btn" onclick="recEditSave(${i.i})">저장</button></div>`).join('')}</details>`).join('')}</div>`).join('')+'<p class="hint">면세 표시는 “쇼핑으로 적은 한 가게의 하루 합계가 ¥5,000 이상”일 때 붙어요. 실제 가능 여부는 가게에서 꼭 확인하세요. 영수증 종이는 면세 때 필요할 수 있으니 버리지 마세요.</p><button class="btn ln big" style="margin-top:12px" onclick="recXlsx()">📥 엑셀로 저장 (.xlsx)</button>':'<div class="phr">아직 기록이 없어요. 영수증을 찍거나 금액을 적으면 여기에 모여요.</div>';
  openOv(`<div class="ph2"><b>🧾 영수증 모아보기</b><button class="x" onclick="closeOv()" aria-label="닫기">✕</button></div>${body}`);
 }
 function taxOv(){
